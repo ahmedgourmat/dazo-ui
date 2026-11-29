@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Button, ThemeProvider } from '../../index'
@@ -138,6 +138,11 @@ describe('Sheet', () => {
     renderWithTheme(<Picker />)
     fireEvent.click(screen.getByRole('button', { name: 'Details' }))
     await waitFor(() => expect(getComputedStyle(screen.getByTestId('sheet').parentElement as HTMLElement).right).toBe('0px'))
+    // Let it finish opening: an overlay counts as shown from the frame after it
+    // opens. Closed before that, it has nothing to animate out and unmounts at
+    // once, which is right, but not what this test is about. (Without this wait
+    // the test passed or failed depending on the machine's speed.)
+    await act(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
 
     fireEvent.click(screen.getByRole('button', { name: 'Done' }))
 
