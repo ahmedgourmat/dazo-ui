@@ -14,6 +14,7 @@
   },
   "devDependencies": {
     "@babel/core": "^7.29.0",
+    "@babel/runtime": "^7.28.0",
     "@jest/globals": "^29.7.0",
     "@react-native/babel-preset": "0.81.5",
     "@testing-library/react-native": "^14.1.0",

@@ -133,7 +133,12 @@ Every component, new or changed, meets all of the following. Issues for new comp
   - **How:** export it as `withSkeleton(NameBase, NameSkeleton)`. The placeholder uses `SkeletonBox` with the same layout styles and tokens as the real component, and applies the style props.
   - **Text:** where a size depends on text (labels, values), render that text in `HIDDEN_TEXT`, so the width matches.
   - **No layout jump:** check that the loading and loaded versions have the same height.
-  - **Exceptions:** pure layout components (Container, Divider) render as they are.
+  - **Exceptions:** pure layout components (Container, Divider) render as they are, and overlays (Dialog, Sheet, Toast) don't draw a placeholder: they open on an action, not while data loads.
+- **Overlays** (anything drawn above the screen):
+  - render through `Portal`, and throw a clear error without an `OverlayHost` (or a `Toaster` for toasts);
+  - use `useModalBehavior` when modal: hidden background, focus trap and Escape on the web, Back on Android;
+  - animate with `Motion` and `usePresence`.
+- **The web build never imports `Animated`:** it adds about 31 kB of react-native-web. Put native-only animation or gesture code in a file with a `.web.tsx` twin, as `motion.tsx`, `swipe.tsx` and `drag-frame.tsx` do.
 
 ### 6. Performance and size
 - **Styles:** static styles in `StyleSheet.create`, and theme-dependent styles in `useMemo` keyed on the theme.

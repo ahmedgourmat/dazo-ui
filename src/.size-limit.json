@@ -1,5 +1,5 @@
 [
-  { "name": "web: whole library", "path": "dist/web/index.js", "import": "*", "limit": "13.25 kB" },
+  { "name": "web: whole library", "path": "dist/web/index.js", "import": "*", "limit": "17.25 kB" },
   { "name": "web: Button only", "path": "dist/web/index.js", "import": "{ Button }", "limit": "3.85 kB" },
   { "name": "web: Avatar only", "path": "dist/web/index.js", "import": "{ Avatar }", "limit": "3.35 kB" },
   { "name": "web: Badge only", "path": "dist/web/index.js", "import": "{ Badge }", "limit": "3.4 kB" },
@@ -10,9 +10,13 @@
   { "name": "web: Spinner only", "path": "dist/web/index.js", "import": "{ Spinner }", "limit": "3.1 kB" },
   { "name": "web: Switch only", "path": "dist/web/index.js", "import": "{ Switch }", "limit": "4.25 kB" },
   { "name": "web: Textarea only", "path": "dist/web/index.js", "import": "{ Textarea }", "limit": "4.2 kB" },
+  { "name": "web: Alert", "path": "dist/web/index.js", "import": "{ Alert }", "limit": "3.95 kB" },
+  { "name": "web: OverlayHost + Dialog", "path": "dist/web/index.js", "import": "{ OverlayHost, Dialog }", "limit": "4.5 kB" },
+  { "name": "web: OverlayHost + Sheet", "path": "dist/web/index.js", "import": "{ OverlayHost, Sheet }", "limit": "4.95 kB" },
+  { "name": "web: Toaster", "path": "dist/web/index.js", "import": "{ Toaster, useToast }", "limit": "5.7 kB" },
   { "name": "web: dazo-ui/server", "path": "dist/web/server/index.js", "import": "{ getStyleElement }", "limit": "0.3 kB" },
   { "name": "web: dazo-ui/next", "path": "dist/web/server/next.js", "import": "{ DazoStyles }", "limit": "0.4 kB" },
-  { "name": "native: whole library", "path": "dist/native/index.js", "import": "*", "limit": "13.05 kB" },
+  { "name": "native: whole library", "path": "dist/native/index.js", "import": "*", "limit": "17.15 kB" },
   { "name": "native: Button only", "path": "dist/native/index.js", "import": "{ Button }", "limit": "3.65 kB" },
   { "name": "native: Avatar only", "path": "dist/native/index.js", "import": "{ Avatar }", "limit": "3.25 kB" },
   { "name": "native: Badge only", "path": "dist/native/index.js", "import": "{ Badge }", "limit": "3.3 kB" },
@@ -22,5 +26,9 @@
   { "name": "native: Skeleton only", "path": "dist/native/index.js", "import": "{ Skeleton }", "limit": "3 kB" },
   { "name": "native: Spinner only", "path": "dist/native/index.js", "import": "{ Spinner }", "limit": "3 kB" },
   { "name": "native: Switch only", "path": "dist/native/index.js", "import": "{ Switch }", "limit": "4.05 kB" },
-  { "name": "native: Textarea only", "path": "dist/native/index.js", "import": "{ Textarea }", "limit": "4.1 kB" }
+  { "name": "native: Textarea only", "path": "dist/native/index.js", "import": "{ Textarea }", "limit": "4.1 kB" },
+  { "name": "native: Alert", "path": "dist/native/index.js", "import": "{ Alert }", "limit": "3.75 kB" },
+  { "name": "native: OverlayHost + Dialog", "path": "dist/native/index.js", "import": "{ OverlayHost, Dialog }", "limit": "4.25 kB" },
+  { "name": "native: OverlayHost + Sheet", "path": "dist/native/index.js", "import": "{ OverlayHost, Sheet }", "limit": "4.95 kB" },
+  { "name": "native: Toaster", "path": "dist/native/index.js", "import": "{ Toaster, useToast }", "limit": "5.7 kB" }
 ]

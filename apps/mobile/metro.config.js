@@ -16,12 +16,10 @@ config.resolver.nodeModulesPaths = [
   path.resolve(monorepoRoot, 'node_modules'),
 ];
 
-// 3. Force Metro to resolve symlinks (critical for pnpm)
-config.resolver.unstable_enableSymlinks = true;
-
-// 4. Always load these packages from the mobile app, never from dazo-ui's own
-//    node_modules. The app pins the versions Expo SDK 54 expects, while the
-//    linked library (../../src) can resolve different ones. Two copies of React
+// 3. Always load these packages from the mobile app, never from dazo-ui's own
+//    node_modules. The app pins the versions its Expo SDK expects, while the
+//    linked library (../../src) resolves the oldest versions it supports, for
+//    its own tests. Two copies of React
 //    crash with "Invalid hook call". If you add a native-view package later
 //    (for example react-native-svg for icons), add it here too.
 const singletons = ['react', 'react-native'];

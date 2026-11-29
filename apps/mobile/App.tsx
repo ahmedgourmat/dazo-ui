@@ -1,7 +1,8 @@
-import { Container, ThemeProvider } from 'dazo-ui'
+import { Container, OverlayHost, ThemeProvider, Toaster } from 'dazo-ui'
 import { ButtonsSection } from './showcase/sections/ButtonsSection'
 import { FeedbackSection } from './showcase/sections/FeedbackSection'
 import { FormSection } from './showcase/sections/FormSection'
+import { OverlaysSection } from './showcase/sections/OverlaysSection'
 import { HeroSection } from './showcase/sections/HeroSection'
 import { TableSection } from './showcase/sections/TableSection'
 import { TextContainerSection } from './showcase/sections/TextContainerSection'
@@ -15,6 +16,8 @@ export default function App(): React.JSX.Element {
         bold: 'Open Sans',
       }
     }}>
+      <Toaster>
+      <OverlayHost>
       <Container
         scrollable
         backgroundColor='background'
@@ -27,9 +30,12 @@ export default function App(): React.JSX.Element {
           <TextContainerSection />
           <FormSection />
           <FeedbackSection />
+          <OverlaysSection />
           <TableSection />
         </Container>
       </Container>
+      </OverlayHost>
+      </Toaster>
     </ThemeProvider>
   )
 }
