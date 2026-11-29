@@ -41,8 +41,12 @@
   "types": "./dist/web/index.d.ts",
   "typesVersions": {
     "*": {
-      "server": ["./dist/web/server/index.d.ts"],
-      "next": ["./dist/web/server/next.d.ts"]
+      "server": [
+        "./dist/web/server/index.d.ts"
+      ],
+      "next": [
+        "./dist/web/server/next.d.ts"
+      ]
     }
   },
   "exports": {
@@ -133,11 +137,15 @@
   "peerDependencies": {
     "next": ">=13.4.0",
     "react": ">=19.0.0",
+    "react-dom": ">=19.0.0",
     "react-native": ">=0.81.5",
     "react-native-web": ">=0.19.0"
   },
   "peerDependenciesMeta": {
     "next": {
+      "optional": true
+    },
+    "react-dom": {
       "optional": true
     },
     "react-native-web": {
@@ -151,6 +159,7 @@
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
     "axe-core": "^4.14.1",
     "eslint": "^9.39.4",
     "eslint-plugin-react-hooks": "^7.0.1",

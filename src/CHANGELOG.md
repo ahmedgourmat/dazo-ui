@@ -6,6 +6,30 @@ All notable changes to dazo-ui are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `OverlayHost` and `Portal`: where overlays render. Wrap the screen or page that shows Dialogs or
+  Sheets; they draw in a layer above its content, stack in opening order, and hide the content
+  behind them from screen readers while open. It is not part of `ThemeProvider`
+  ([#82](https://github.com/ahmedgourmat/dazo-ui/issues/82)).
+- `Dialog`: a modal dialog with `title`, `description`, body and `actions`, sizes, and an `alert`
+  mode. Focus is trapped and restored on the web; Escape and Android Back close it
+  ([#83](https://github.com/ahmedgourmat/dazo-ui/issues/83)).
+- `Toaster` and `useToast()`: toasts that live inside their Toaster. Tones, an action, auto-close
+  paused on hover and focus, swipe to dismiss on iOS and Android, replace by id, and announcements
+  for screen readers ([#84](https://github.com/ahmedgourmat/dazo-ui/issues/84)).
+- `Sheet`: a panel from any side (`bottom`, `top`, `left`, `right`) with snap points and a drag
+  handle on iOS and Android ([#85](https://github.com/ahmedgourmat/dazo-ui/issues/85)).
+- `Alert`: an inline message with a tone icon and accent bar on a neutral surface, readable in
+  every tone; a live region on Android and an announcement on iOS for danger
+  ([#86](https://github.com/ahmedgourmat/dazo-ui/issues/86)).
+- The overlays animate with CSS on the web and `Animated` on iOS and Android, so they add no
+  `Animated` to web bundles, and they don't animate when the user asks for reduced motion.
+
+### Changed
+
+- `react-dom` is an optional peer dependency (web only), used by the web portal.
+
 ## [2.1.0] - 2026-11-28
 
 ### Added

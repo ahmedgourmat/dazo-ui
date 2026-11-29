@@ -24,6 +24,8 @@ A small, theme-aware component library for **React Native and the web**. One API
 - [Installation](#installation)
 - [Quick start](#quick-start)
 - [Components](#components)
+- [Overlays: Dialog and Sheet](#overlays-dialog-and-sheet)
+- [Toasts](#toasts)
 - [Theming](#theming)
 - [Design system](#design-system)
 - [Accessibility](#accessibility)
@@ -394,6 +396,24 @@ Wrap a screen in `Skeleton` while its data loads. Every dazo-ui component inside
 - Spinner takes `size` (`sm` · `md` · `lg`) and `color` (a theme color name or any color).
 - Both are announced as progress indicators with their `label`.
 
+### Alert
+
+```tsx
+<Alert
+  tone="warning"
+  title="Your trial ends in 3 days"
+  description="Add a payment method to keep your projects."
+  action={<Button label="Add card" size="sm" variant="outline" />}
+  onDismiss={hide}
+/>
+```
+
+A message that stays on the page.
+- **Look:** a calm neutral surface, with the tone shown by an icon and an accent bar. The text stays in the foreground colors, so every tone is readable in light and dark.
+- **`tone`:** `neutral` · `info` · `success` · `warning` · `danger`. Each tone has its own icon, so the meaning isn't color alone.
+- **Screen readers:** danger alerts are announced as soon as they appear; the others politely.
+- **`icon`** replaces the tone's icon; pass `null` for none.
+
 ### Divider
 
 ```tsx
@@ -423,6 +443,104 @@ Every component accepts these and resolves theme tokens:
 - **Borders:** `borderRadius` takes `none` · `xs` · `sm` · `md` · `lg` · `xl` · `2xl` · `3xl` · `full`. `borderWidth` takes `thin` · `medium`.
 - **Elevation:** `shadow` takes `sm` · `md` · `lg` · `xl`.
 - **Layout and size:** flex, position and size props, `opacity` and `transform` are passed through.
+
+## Overlays: Dialog and Sheet
+
+Dialogs and sheets render in an **`OverlayHost`** that **you** place, usually around the screen or page that shows them. It is not part of `ThemeProvider`: put it only where you need overlays.
+
+```tsx
+export function AccountScreen() {
+  const [confirmOpen, setConfirmOpen] = useState(false)
+
+  return (
+    <OverlayHost>
+      …the screen…
+      <Button label="Delete account" onPress={() => setConfirmOpen(true)} />
+
+      <Dialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        alert
+        title="Delete account?"
+        description="All your projects will be deleted. This can't be undone."
+        actions={
+          <>
+            <Button label="Cancel" variant="outline" onPress={() => setConfirmOpen(false)} />
+            <Button label="Delete account" onPress={deleteAccount} />
+          </>
+        }
+      />
+    </OverlayHost>
+  )
+}
+```
+
+- **An overlay needs an OverlayHost.** Without one, Dialog and Sheet throw an error that says how to add it. There is no hidden fallback.
+- **Where overlays render:** in a layer above the host's content, covering the host's area. The nearest host wins, so a host around a side panel keeps its overlays in that panel.
+- **On the web, give the host the screen's height.** Make it as tall as the window, with the page scrolling inside it (as Expo web and React Native screens do), e.g. `<OverlayHost style={{ height: '100vh' }}>`. A host as tall as a long document would center dialogs in the document rather than on the screen. The same goes for a page-wide `Toaster`.
+- **Stacking:** overlays stack in the order they open. Escape (web) and Back (Android) close only the top one.
+- **While a dialog or sheet is open:**
+  - the content behind it is hidden from screen readers;
+  - focus stays inside it on the web and returns to the opener when it closes;
+  - the page behind doesn't scroll.
+- **Context:** on the web every context (router, data clients…) reaches overlay content. On iOS and Android it renders at the host: the theme is passed along, and your other providers reach it when the `OverlayHost` is inside them, which is the case when it wraps a screen.
+
+### Dialog
+
+- **`open` / `onOpenChange`:** controlled; `onOpenChange(false)` is called on Escape, Back or a press on the backdrop.
+- **Content:** `title` (also the dialog's name for screen readers), `description`, children for the body (it scrolls when long), and `actions` for the buttons.
+- **`size`:** `sm` 400 · `md` 560 · `lg` 720.
+- **`alert`:** for confirmations that need an answer (`role="alertdialog"`); pressing the backdrop doesn't close it.
+
+### Sheet
+
+```tsx
+<Sheet open={open} onOpenChange={setOpen} side="bottom" snapPoints={[0.5, 0.9]} title="Filters">
+  …
+</Sheet>
+```
+
+- **`side`:** `bottom` (default) · `top` · `left` · `right`. Use the side that fits your screen; it never switches on its own.
+- **`snapPoints`** (bottom and top sheets): heights as fractions of the host. It opens at the first one, and on iOS and Android dragging the handle moves between them or closes the sheet. Without snap points it fits its content, up to 90% of the host.
+- **`size`:** the width of left and right sheets (default 320).
+- **`dismissible={false}`:** the backdrop and dragging don't close it; Escape and Back still do.
+- **Everything else** works as in Dialog: modal, labelled by `title` (or `accessibilityLabel`), focus kept inside.
+
+**`<Portal>`** is exported too, to draw your own content in the nearest OverlayHost.
+
+## Toasts
+
+Toasts live **inside a `<Toaster>`**. A Toaster shows toasts above its own content, and **its toasts go away with it**:
+
+- **Around one screen:** that screen's toasts disappear when you navigate away from it.
+- **Around the whole app:** toasts stay on screen while you navigate.
+
+`Toaster` is separate from `OverlayHost`: it doesn't need one, and an OverlayHost doesn't show toasts.
+
+```tsx
+// Wrap the part of the app that shows toasts
+<Toaster placement="bottom">
+  <App />
+</Toaster>
+
+// Anywhere inside it
+function SaveButton() {
+  const { toast } = useToast()
+  return <Button label="Save" onPress={() => toast({ title: 'Saved', tone: 'success' })} />
+}
+```
+
+- **`toast({ … })`:** takes `title`, `description`, `tone`, `action: { label, onPress }` and `duration` (ms; `Infinity` keeps it until dismissed), and returns an id.
+- **Replacing a toast:** call `toast` again with the same `id`, e.g. "Uploading…" → "Uploaded".
+- **`dismiss(id)`** closes one toast, and `dismiss()` closes them all.
+- **`useToast()` outside a Toaster** throws an error that explains where to add one.
+- **`Toaster` props:**
+  - `placement`: `top` · `bottom`;
+  - `max`: the most visible at once (default 3; older toasts leave first);
+  - `duration`: default 5000 ms;
+  - `offset`: the distance from the edge, e.g. to clear a tab bar or the safe area.
+- **Closing:** toasts close themselves, but not while hovered or while a button in them has focus. Each has a labelled dismiss button, and on iOS and Android you can swipe it away.
+- **Screen readers** announce every toast, and danger toasts right away.
 
 ## Theming
 
@@ -532,7 +650,8 @@ Every component takes a `ref`, which React 19 passes as a normal prop:
 | Button, Checkbox, Switch, Select, FileInput | the pressable control |
 | Container | the `View`, or the `ScrollView` when `scrollable` |
 | Text | the `Text` |
-| RadioGroup, Table, Avatar, Badge, Divider, Progress, Spinner | the outer `View` |
+| RadioGroup, Table, Avatar, Badge, Alert, Divider, Progress, Spinner | the outer `View` |
+| Dialog, Sheet | the panel |
 
 ```tsx
 const password = useRef<TextInput>(null)
