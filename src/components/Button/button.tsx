@@ -15,6 +15,10 @@ const ButtonBase = ({
   testID,
   label,
   onPress,
+  onLongPress,
+  'aria-expanded': ariaExpanded,
+  'aria-haspopup': ariaHasPopup,
+  'aria-controls': ariaControls,
   disabled = false,
   loading = false,
   leftIcon,
@@ -39,6 +43,10 @@ const ButtonBase = ({
       ref={ref}
       testID={testID}
       onPress={onPress}
+      onLongPress={onLongPress}
+      aria-expanded={ariaExpanded}
+      // React Native's types don't list these two; react-native-web passes them on.
+      {...({ 'aria-haspopup': ariaHasPopup, 'aria-controls': ariaControls } as object)}
       disabled={disabled || loading}
       role='button'
       aria-disabled={disabled || loading}

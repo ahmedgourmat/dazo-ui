@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type RefObject } from 'react'
+import { isTopOverlay, pushOverlay, removeOverlay } from './escape-stack'
 import type { OverlayHostState } from './overlay.context'
 
 type ModalOptions = {
@@ -25,9 +26,6 @@ type Doc = {
   removeEventListener: (type: 'keydown', listener: (event: KeyEvent) => void, capture: boolean) => void
 }
 const doc = (): Doc | undefined => (globalThis as unknown as { document?: Doc }).document
-
-/** Open modal overlays, oldest first: Escape and Tab only act on the last one. */
-const stack: string[] = []
 
 const FOCUSABLE = [
   'a[href]',
@@ -77,13 +75,13 @@ export const useModalBehavior = ({ open, onClose, host, panel }: ModalOptions): 
     const document = doc()
     if (!open || !document) return
     host.setModal(id, true)
-    stack.push(id)
+    pushOverlay(id)
     const previous = document.activeElement
     const container = panel.current as Element | null
     container?.focus({ preventScroll: true })
 
     const onKeyDown = (event: KeyEvent) => {
-      if (stack[stack.length - 1] !== id || !container) return
+      if (!isTopOverlay(id) || !container) return
       if (event.key === 'Escape') {
         event.stopPropagation()
         close.current()
@@ -112,7 +110,7 @@ export const useModalBehavior = ({ open, onClose, host, panel }: ModalOptions): 
 
     return () => {
       document.removeEventListener('keydown', onKeyDown, true)
-      stack.splice(stack.indexOf(id), 1)
+      removeOverlay(id)
       host.setModal(id, false)
       previous?.focus({ preventScroll: true })
     }
