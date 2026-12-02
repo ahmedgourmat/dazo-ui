@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type RefObject } from 'react'
-import { isTopOverlay, pushOverlay, removeOverlay } from './escape-stack'
+import { isTopInteractive, isTopOverlay, pushOverlay, removeOverlay } from './escape-stack'
 import type { OverlayHostState } from './overlay.context'
 
 type ModalOptions = {
@@ -81,13 +81,15 @@ export const useModalBehavior = ({ open, onClose, host, panel }: ModalOptions): 
     container?.focus({ preventScroll: true })
 
     const onKeyDown = (event: KeyEvent) => {
-      if (!isTopOverlay(id) || !container) return
+      if (!container) return
       if (event.key === 'Escape') {
+        if (!isTopOverlay(id)) return
         event.stopPropagation()
         close.current()
         return
       }
-      if (event.key !== 'Tab') return
+      // A tooltip on top doesn't stop Tab from staying inside.
+      if (event.key !== 'Tab' || !isTopInteractive(id)) return
       const items = focusables(container)
       const active = document.activeElement
       if (items.length === 0) {

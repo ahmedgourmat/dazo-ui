@@ -37,6 +37,8 @@ export type FloatingContentProps = {
   closeOnFocusOut?: boolean
   /** Tooltips: not pressable, not focusable, no outside-press layer. */
   interactive?: boolean
+  /** Web, tooltips: the pointer moved onto or off the content (it stays open while hovered). */
+  onHoverChange?: (hovered: boolean) => void
   /** The surface's look; the default is the raised popover surface. */
   surfaceStyle?: StyleProp<ViewStyle>
   style?: StyleProp<ViewStyle>
@@ -68,6 +70,7 @@ export const FloatingContent = ({
   initialFocus,
   closeOnFocusOut = false,
   interactive = true,
+  onHoverChange,
   surfaceStyle,
   style,
   children,
@@ -135,6 +138,7 @@ export const FloatingContent = ({
     trigger: triggerRef,
     initialFocus,
     closeOnFocusOut,
+    interactive,
     onReposition: measure,
   })
 
@@ -146,7 +150,7 @@ export const FloatingContent = ({
     <Portal>
       {/* iOS and Android: a press anywhere else closes it (and goes no further). */}
       {interactive && Platform.OS !== 'web' ? (
-        <Pressable accessible={false} style={StyleSheet.absoluteFill} onPress={onClose} />
+        <Pressable testID={testID ? `${testID}-backdrop` : undefined} accessible={false} style={StyleSheet.absoluteFill} onPress={onClose} />
       ) : null}
       <Motion
         ref={mergeRefs(content, ref)}
@@ -155,7 +159,11 @@ export const FloatingContent = ({
         from={{ opacity: 0, scale: 0.97 }}
         duration={duration}
         easing={theme.motion.easing.standard}
-        pointerEvents={interactive ? 'auto' : 'none'}
+        // A tooltip can be hovered (web), never pressed.
+        pointerEvents={interactive || (onHoverChange && Platform.OS === 'web') ? 'auto' : 'none'}
+        {...(onHoverChange && Platform.OS === 'web'
+          ? { onPointerEnter: () => onHoverChange(true), onPointerLeave: () => onHoverChange(false) }
+          : null)}
         nativeID={nativeID}
         {...({ role, 'aria-label': accessibilityLabel, tabIndex: interactive ? -1 : undefined } as object)}
         onLayout={(event) => {

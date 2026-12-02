@@ -25,6 +25,7 @@ A small, theme-aware component library for **React Native and the web**. One API
 - [Quick start](#quick-start)
 - [Components](#components)
 - [Overlays: Dialog and Sheet](#overlays-dialog-and-sheet)
+- [Popover, Menu and Tooltip](#popover-menu-and-tooltip)
 - [Toasts](#toasts)
 - [Theming](#theming)
 - [Design system](#design-system)
@@ -229,7 +230,10 @@ const [email, setEmail] = useState('')
 />
 ```
 
-Opens a menu of options. Also takes `placeholder`, `size`, `disabled`, `leftIcon` and `rightIcon` (which replaces the chevron).
+Opens a list of options. Also takes `placeholder`, `size`, `disabled`, `leftIcon` and `rightIcon` (which replaces the chevron).
+
+- **Inside an [`OverlayHost`](#overlays-dialog-and-sheet)** the list opens in a panel under the field, as wide as it, and flips above it near the bottom of the screen. **Without one** it opens in a centered modal, as in 2.2.
+- **Keyboard (web):** ArrowDown or ArrowUp opens it; focus starts on the selected option. Arrows move between options (skipping disabled ones), Home and End go to the first and last, typing letters jumps to the option that starts with them, and Enter or Space picks. Escape closes it and focus returns to the field.
 
 - Controlled with `value` and `onChange`, or uncontrolled with `defaultValue` (`<Select defaultValue="pro" … />`).
 - Pass `value={null}` to clear a controlled Select back to its placeholder. `undefined` means uncontrolled.
@@ -507,6 +511,56 @@ export function AccountScreen() {
 - **Everything else** works as in Dialog: modal, labelled by `title` (or `accessibilityLabel`), focus kept inside.
 
 **`<Portal>`** is exported too, to draw your own content in the nearest OverlayHost.
+
+## Popover, Menu and Tooltip
+
+Anchored overlays: they open next to the element that triggers them, inside the nearest [`OverlayHost`](#overlays-dialog-and-sheet) (they throw without one). They flip to the other side when there's no room, shift to stay inside the host, and follow their trigger when the page scrolls or the window resizes. None of them is modal: the rest of the screen stays usable.
+
+```tsx
+<OverlayHost>
+  <Popover trigger={<Button label="Share" />} accessibilityLabel="Share options">
+    <Text>Anyone with the link can view.</Text>
+    <Button label="Copy link" size="sm" />
+  </Popover>
+
+  <Menu trigger={<Button label="More" />} accessibilityLabel="Project actions">
+    <Menu.Item label="Rename" shortcut="F2" onSelect={rename} />
+    <Menu.Item label="Archive" disabled />
+    <Menu.Separator />
+    <Menu.Item label="Delete" tone="danger" onSelect={remove} />
+  </Menu>
+
+  <Tooltip content="Undo the last change">
+    <Button label="Undo" variant="ghost" />
+  </Tooltip>
+</OverlayHost>
+```
+
+- **The trigger** is any element that passes `ref`, `onPress` and aria-* props to its pressable, as every dazo-ui control does. Its own `onPress` still runs.
+- **`placement`:** `bottom-start` (the default for Popover and Menu), `bottom`, `bottom-end`, `top…`, `start…`, `end…`. `start` and `end` follow the reading direction, so they swap in right-to-left layouts.
+- **Closing:** Escape (web), Back (Android), or a press outside. On the web that press still reaches what you clicked; on iOS and Android it only closes the overlay. Only the top overlay reacts, so a Menu inside a Dialog closes first.
+- **Focus (web):** it moves into the overlay when it opens and back to the trigger when it closes.
+
+### Popover
+
+A panel for any content. Controlled with `open` / `onOpenChange` or uncontrolled with `defaultOpen`. `matchTriggerWidth` makes it as wide as its trigger, and `maxHeight` makes long content scroll. Name it with `accessibilityLabel`.
+
+### Menu
+
+A list of actions (`role="menu"`).
+
+- **`Menu.Item`:** `label`, `onSelect`, `icon`, `shortcut` (a hint shown at the end; it doesn't add the shortcut), `tone="danger"`, `disabled`, and `closeOnSelect={false}` to keep the menu open.
+- **`Menu.Separator`:** a line between groups.
+- **Keyboard (web):** focus starts on the first item. Arrows, Home, End and typing move between items, skipping disabled ones; Enter or Space chooses; Tab leaves and closes the menu.
+
+### Tooltip
+
+A short text that describes a control, usually an icon button. It is never interactive: put actions in a Popover.
+
+- **Web:** it shows when the pointer rests on the trigger for `delay` ms (default 500), or at once when the keyboard focuses it. After one tooltip hides, the next one shows without the delay. It stays while you move the pointer onto it, and Escape hides it (WCAG 1.4.13). Touch shows nothing: a tap presses the button.
+- **iOS and Android:** a long press shows it for a moment. Screen readers read its text as the trigger's hint.
+- **Screen readers on the web** hear it as the trigger's description (`aria-describedby`); the trigger keeps its own name.
+- **`disabled`** turns it off; `open` / `onOpenChange` control it.
 
 ## Toasts
 

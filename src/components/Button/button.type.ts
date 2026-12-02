@@ -20,6 +20,10 @@ export interface ButtonProps extends Omit<CommonProps, 'children' | 'scrollable'
     'aria-haspopup'?: 'menu' | 'dialog' | 'listbox' | 'true' | boolean;
     /** For buttons that open something: the id of what they open. */
     'aria-controls'?: string;
+    /** Web: the id of an element that describes the button (a Tooltip sets it). */
+    'aria-describedby'?: string;
+    /** iOS and Android: read after the label, like a tooltip (a Tooltip sets it). */
+    accessibilityHint?: string;
     disabled?: boolean;
     loading?: boolean;
     /** solid: primary action. secondary: muted surface. outline: bordered. ghost: no surface until hovered. */

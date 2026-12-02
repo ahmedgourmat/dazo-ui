@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { finishModalAnimations, isDisabled, renderWithTheme } from '../../test/utils'
+import { OverlayHost } from '../Overlay'
 import { Select } from './index'
 
 const options = [
@@ -233,5 +234,154 @@ describe('Select: controlled and uncontrolled (#80)', () => {
     rerender(<Select options={options} value={null} />)
 
     expect(screen.getByText('Select an option')).toBeTruthy()
+  })
+})
+
+// #42: inside an OverlayHost the options open in a panel under the field.
+describe('Select inside an OverlayHost (#42)', () => {
+  const many = [
+    { label: 'Starter', value: 'starter' },
+    { label: 'Pro', value: 'pro' },
+    { label: 'Legacy', value: 'legacy', disabled: true },
+    { label: 'Team', value: 'team' },
+    { label: 'Teams Plus', value: 'teams-plus' },
+  ]
+  const Anchored = (props: Partial<Parameters<typeof Select>[0]>) => (
+    <OverlayHost>
+      <Select label='Plan' options={many} {...props} />
+    </OverlayHost>
+  )
+  const field = () => screen.getByRole('button', { name: /^Plan/ })
+  const radio = (name: string) => screen.getByRole('radio', { name })
+
+  it('opens anchored, not as a modal dialog, and points the field at the list', () => {
+    renderWithTheme(<Anchored />)
+    open('Select an option')
+
+    const group = screen.getByRole('radiogroup', { name: 'Plan' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(field().getAttribute('aria-expanded')).toBe('true')
+    expect(field().getAttribute('aria-controls')).toBe(group.id)
+  })
+
+  it('picks an option and closes', async () => {
+    const onChange = vi.fn()
+    renderWithTheme(<Anchored onChange={onChange} />)
+    open('Select an option')
+
+    fireEvent.click(radio('Team'))
+
+    expect(onChange).toHaveBeenCalledWith('team')
+    expect(field().getAttribute('aria-expanded')).toBe('false')
+    await waitFor(() => expect(screen.queryByRole('radiogroup')).toBeNull())
+    expect(screen.getByText('Team')).toBeTruthy()
+  })
+
+  it('does not open while disabled', () => {
+    renderWithTheme(<Anchored disabled />)
+    open('Select an option')
+    expect(screen.queryByRole('radiogroup')).toBeNull()
+  })
+
+  describe('web only: keyboard', () => {
+    beforeEach(({ task, skip }) => {
+      if (task.file.projectName !== 'web') skip()
+    })
+    const focused = () => document.activeElement as HTMLElement
+    const press = (key: string) => fireEvent.keyDown(focused(), { key })
+
+    it('focuses the selected option when it opens', async () => {
+      renderWithTheme(<Anchored defaultValue='team' />)
+      open('Team')
+      await waitFor(() => expect(focused()).toBe(radio('Team')))
+    })
+
+    it('arrows move between options, skipping disabled ones and wrapping around', async () => {
+      renderWithTheme(<Anchored />)
+      open('Select an option')
+      await waitFor(() => expect(focused()).toBe(radio('Starter')))
+
+      press('ArrowDown')
+      expect(focused()).toBe(radio('Pro'))
+      press('ArrowDown') // Legacy is disabled
+      expect(focused()).toBe(radio('Team'))
+      press('End')
+      expect(focused()).toBe(radio('Teams Plus'))
+      press('ArrowDown')
+      expect(focused()).toBe(radio('Starter'))
+      press('ArrowUp')
+      expect(focused()).toBe(radio('Teams Plus'))
+      press('Home')
+      expect(focused()).toBe(radio('Starter'))
+    })
+
+    it('typing jumps to the option that starts with the letters', async () => {
+      renderWithTheme(<Anchored />)
+      open('Select an option')
+      await waitFor(() => expect(focused()).toBe(radio('Starter')))
+
+      let now = 10_000
+      const clock = vi.spyOn(Date, 'now').mockImplementation(() => now)
+      press('p')
+      expect(focused()).toBe(radio('Pro'))
+      now += 1000 // a pause: a new search
+      press('t')
+      expect(focused()).toBe(radio('Team'))
+      press('t') // the same letter again: the next one
+      expect(focused()).toBe(radio('Teams Plus'))
+      now += 1000
+      press('t')
+      press('e')
+      press('a')
+      press('m')
+      press('s') // "teams": typed quickly, one search
+      expect(focused()).toBe(radio('Teams Plus'))
+      now += 1000
+      press('x') // no match: focus stays
+      expect(focused()).toBe(radio('Teams Plus'))
+      clock.mockRestore()
+    })
+
+    it('Space picks the focused option, and focus returns to the field', async () => {
+      const onChange = vi.fn()
+      renderWithTheme(<Anchored onChange={onChange} />)
+      field().focus()
+      open('Select an option')
+      await waitFor(() => expect(focused()).toBe(radio('Starter')))
+
+      press('ArrowDown')
+      press(' ')
+
+      expect(onChange).toHaveBeenCalledWith('pro')
+      await waitFor(() => expect(focused()).toBe(field()))
+    })
+
+    it('Escape closes it and returns focus to the field', async () => {
+      renderWithTheme(<Anchored />)
+      field().focus()
+      open('Select an option')
+      await waitFor(() => expect(focused()).toBe(radio('Starter')))
+
+      press('Escape')
+
+      await waitFor(() => expect(screen.queryByRole('radiogroup')).toBeNull())
+      expect(focused()).toBe(field())
+    })
+
+    it('ArrowDown on the closed field opens it', async () => {
+      renderWithTheme(<Anchored />)
+      fireEvent.keyDown(field(), { key: 'ArrowDown' })
+      await waitFor(() => expect(focused()).toBe(radio('Starter')))
+    })
+
+    it('without an OverlayHost (the modal), arrows move too', () => {
+      renderWithTheme(<Select label='Plan' options={many} />)
+      open('Select an option')
+      radio('Starter').focus()
+
+      press('ArrowDown')
+
+      expect(focused()).toBe(radio('Pro'))
+    })
   })
 })

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
-import { isTopOverlay, pushOverlay, removeOverlay } from '../Overlay/escape-stack'
+import { isTopInteractive, isTopOverlay, pushOverlay, removeOverlay } from '../Overlay/escape-stack'
 import type { FloatingOptions } from './floating'
 
 export type { FloatingOptions }
@@ -38,6 +38,7 @@ export const useFloatingBehavior = ({
   trigger,
   initialFocus,
   closeOnFocusOut,
+  interactive,
   onReposition,
 }: FloatingOptions): void => {
   const id = useId()
@@ -50,7 +51,7 @@ export const useFloatingBehavior = ({
   useEffect(() => {
     const { document, window } = globals()
     if (!open || !document) return
-    pushOverlay(id)
+    pushOverlay(id, !interactive)
     const inside = (target: unknown) =>
       Boolean((content.current as Element | null)?.contains(target) || (trigger.current as Element | null)?.contains(target))
 
@@ -61,7 +62,9 @@ export const useFloatingBehavior = ({
       }
     }
     const onPointerDown: Listener = (event) => {
-      if (isTopOverlay(id) && !inside(event.target)) latest.current.onClose()
+      // A tooltip hides on any press, its trigger's included.
+      if (!interactive) latest.current.onClose()
+      else if (isTopInteractive(id) && !inside(event.target)) latest.current.onClose()
     }
     const onFocusOut: Listener = (event) => {
       // relatedTarget is where focus goes; null when it leaves the page.
@@ -87,7 +90,7 @@ export const useFloatingBehavior = ({
       window?.removeEventListener('resize', reposition)
       document.removeEventListener('scroll', reposition, true)
     }
-  }, [open, id, content, trigger, closeOnFocusOut])
+  }, [open, id, content, trigger, closeOnFocusOut, interactive])
 
   // Focus in when placed; back to the trigger on close if it was inside.
   useEffect(() => {
@@ -95,8 +98,12 @@ export const useFloatingBehavior = ({
     const container = content.current as Element | null
     const opener = trigger.current as Element | null
     if (!open || !ready || !document || !container || initialFocus === 'none') return
-    const first = Array.from(container.querySelectorAll(FOCUSABLE)).find((item) => item.getAttribute('aria-disabled') !== 'true')
-    ;(initialFocus === 'first' && first ? first : container).focus({ preventScroll: true })
+    // 'first': the checked item if there is one (a Select's value), else the first enabled one.
+    const items = Array.from(container.querySelectorAll(FOCUSABLE)).filter((item) => item.getAttribute('aria-disabled') !== 'true')
+    const first = items.find((item) => item.getAttribute('aria-checked') === 'true') ?? items[0]
+    // An item scrolls into view in a long list; the container never scrolls the page.
+    if (initialFocus === 'first' && first) first.focus()
+    else container.focus({ preventScroll: true })
     return () => {
       const active = document.activeElement
       if (!active || active === document.body || container.contains(active)) {

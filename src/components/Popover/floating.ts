@@ -12,6 +12,8 @@ export type FloatingOptions = {
   initialFocus: 'content' | 'first' | 'none'
   /** Web: close when focus leaves both the trigger and the content (menus: Tab). */
   closeOnFocusOut: boolean
+  /** False for tooltips: they don't block presses or Tab for the overlay under them. */
+  interactive: boolean
   /** Measure again: the window changed size or the page scrolled. */
   onReposition: () => void
 }
@@ -22,7 +24,7 @@ export type FloatingOptions = {
  * outside are caught by a transparent backdrop in Popover. The web build uses
  * floating.web.ts.
  */
-export const useFloatingBehavior = ({ open, onClose, onReposition }: FloatingOptions): void => {
+export const useFloatingBehavior = ({ open, onClose, onReposition, interactive }: FloatingOptions): void => {
   const latest = useRef({ onClose, onReposition })
   useEffect(() => {
     latest.current = { onClose, onReposition }
@@ -30,14 +32,17 @@ export const useFloatingBehavior = ({ open, onClose, onReposition }: FloatingOpt
 
   useEffect(() => {
     if (!open) return
-    const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      latest.current.onClose()
-      return true
-    })
+    // Tooltips leave Back to the screen (they hide on their own).
+    const back = interactive
+      ? BackHandler.addEventListener('hardwareBackPress', () => {
+          latest.current.onClose()
+          return true
+        })
+      : null
     const dimensions = Dimensions.addEventListener('change', () => latest.current.onReposition())
     return () => {
-      back.remove()
+      back?.remove()
       dimensions.remove()
     }
-  }, [open])
+  }, [open, interactive])
 }
