@@ -1,4 +1,4 @@
-import { useId, useMemo, useState, type JSX } from 'react'
+import { useCallback, useContext, useId, useMemo, useRef, useState, type JSX } from 'react'
 import { FlatList, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useTheme } from '../../providers'
 import { useCommonStyles } from '../../hooks/common.hooks'
@@ -12,6 +12,10 @@ import { spaceKeyActivates } from '../../hooks/keyboard'
 import { useControllableState } from '../../hooks/controllable'
 import { FieldSkeleton } from '../Skeleton/field-skeleton'
 import { withSkeleton } from '../Skeleton/with-skeleton'
+import { useRovingFocus } from '../../hooks/roving-focus'
+import { mergeRefs } from '../Overlay/merge-refs'
+import { OverlayHostContext } from '../Overlay/overlay.context'
+import { FloatingContent } from '../Popover/floating-content'
 
 const SelectBase = ({
   ref,
@@ -39,7 +43,15 @@ const SelectBase = ({
   const valueId = useId()
   const reduceMotion = useReducedMotion()
   useFocusVisibleTracking()
-  const [open, setOpen] = useState(false)
+  const [openState, setOpen] = useState(false)
+  const open = openState && !disabled
+  // Inside an OverlayHost the options open in a panel under the field; without
+  // one, in a centered modal (React Native's Modal), as before.
+  const anchored = useContext(OverlayHostContext) !== null
+  const triggerRef = useRef<View>(null)
+  const listId = useId()
+  const roving = useRovingFocus()
+  const close = useCallback(() => setOpen(false), [])
   // null is a controlled "nothing selected", so a form can clear the field.
   const [selected, setSelected] = useControllableState<string | null>(value, defaultValue ?? null)
 
@@ -53,17 +65,72 @@ const SelectBase = ({
   // Rows are easier to tap on a phone, and more compact under a mouse.
   const optionHeight = Platform.OS === 'web' ? theme.controlHeight.md : theme.controlHeight.lg
 
+  const renderOption = (item: SelectOption) => {
+    const isSelected = item.value === selected
+    const pick = () => {
+      setSelected(item.value)
+      onChange?.(item.value)
+      setOpen(false)
+    }
+
+    return (
+      <Pressable
+        key={item.value}
+        disabled={item.disabled}
+        onPress={pick}
+        role='radio'
+        aria-checked={isSelected}
+        aria-disabled={Boolean(item.disabled)}
+        {...spaceKeyActivates(pick, item.disabled)}
+        style={({ hovered, pressed, focused }: InteractionState) => [
+          styles.option,
+          {
+            minHeight: optionHeight,
+            paddingHorizontal: space[3],
+            borderRadius: theme.radius.sm,
+          },
+          (isSelected || hovered || pressed) && !item.disabled && { backgroundColor: colors.secondary },
+          item.disabled && { opacity: DISABLED_OPACITY },
+          // Inside the row: the menu clips anything outside it.
+          isFocusVisible(focused) && [focusRing(theme), { outlineOffset: -2 }],
+        ]}
+      >
+        {item.icon ? <View style={styles.optionIcon}>{item.icon}</View> : null}
+        <Text
+          style={[
+            styles.optionLabel,
+            {
+              color: colors.foreground,
+              fontSize: theme.fontSize.base,
+              lineHeight: theme.leading.base,
+              fontFamily: isSelected ? theme.fontFamily.medium : theme.fontFamily.regular,
+              fontWeight: isSelected ? theme.fontWeight.medium : theme.fontWeight.regular,
+            },
+          ]}
+        >
+          {item.label}
+        </Text>
+        {/* The selected option is marked by more than its color. */}
+        {isSelected ? (
+          <Text aria-hidden style={{ color: colors.foreground, fontSize: theme.fontSize.sm, marginLeft: space[2] }}>{'✓'}</Text>
+        ) : null}
+      </Pressable>
+    )
+  }
+
   return (
     <>
       <Pressable
-        ref={ref}
+        ref={mergeRefs(ref, triggerRef)}
         testID={testID}
-        onPress={disabled ? undefined : () => setOpen(true)}
+        onPress={disabled ? undefined : () => setOpen(!open)}
         disabled={disabled}
+        {...openWithArrows(disabled, () => setOpen(true))}
         // No aria-label: the name comes from the visible label and value
         // ("Plan Pro"), so voice-control users can say what they see.
         role='button'
         aria-expanded={open}
+        aria-controls={anchored && open ? listId : undefined}
         aria-disabled={disabled}
         {...formFieldProps(formField, 'value', { valueId, value: displayValue })}
         hitSlop={field.hitSlop}
@@ -91,6 +158,28 @@ const SelectBase = ({
         </View>
       </Pressable>
 
+      {anchored ? (
+        <FloatingContent
+          component='Select'
+          open={open}
+          onClose={close}
+          triggerRef={triggerRef}
+          placement='bottom-start'
+          offset={4}
+          matchTriggerWidth
+          maxHeight={320}
+          // One choice out of many, like Android's own single-choice dialogs.
+          role='radiogroup'
+          accessibilityLabel={menuName}
+          nativeID={listId}
+          initialFocus='first'
+          closeOnFocusOut
+        >
+          <View style={{ padding: space[1] }} {...roving}>
+            {options.map(renderOption)}
+          </View>
+        </FloatingContent>
+      ) : (
       <Modal
         transparent
         visible={open}
@@ -118,62 +207,12 @@ const SelectBase = ({
             ]}
           >
             {/* One choice out of many, like Android's own single-choice dialogs. */}
-            <View role='radiogroup' aria-label={menuName}>
+            <View role='radiogroup' aria-label={menuName} {...roving}>
             <FlatList
               data={options}
               keyExtractor={(item) => item.value}
               keyboardShouldPersistTaps="handled"
-              renderItem={({ item }) => {
-                const isSelected = item.value === selected
-                const pick = () => {
-                  setSelected(item.value)
-                  onChange?.(item.value)
-                  setOpen(false)
-                }
-
-                return (
-                  <Pressable
-                    disabled={item.disabled}
-                    onPress={pick}
-                    role='radio'
-                    aria-checked={isSelected}
-                    aria-disabled={Boolean(item.disabled)}
-                    {...spaceKeyActivates(pick, item.disabled)}
-                    style={({ hovered, pressed, focused }: InteractionState) => [
-                      styles.option,
-                      {
-                        minHeight: optionHeight,
-                        paddingHorizontal: space[3],
-                        borderRadius: theme.radius.sm,
-                      },
-                      (isSelected || hovered || pressed) && !item.disabled && { backgroundColor: colors.secondary },
-                      item.disabled && { opacity: DISABLED_OPACITY },
-                      // Inside the row: the menu clips anything outside it.
-                      isFocusVisible(focused) && [focusRing(theme), { outlineOffset: -2 }],
-                    ]}
-                  >
-                    {item.icon ? <View style={styles.optionIcon}>{item.icon}</View> : null}
-                    <Text
-                      style={[
-                        styles.optionLabel,
-                        {
-                          color: colors.foreground,
-                          fontSize: theme.fontSize.base,
-                          lineHeight: theme.leading.base,
-                          fontFamily: isSelected ? theme.fontFamily.medium : theme.fontFamily.regular,
-                          fontWeight: isSelected ? theme.fontWeight.medium : theme.fontWeight.regular,
-                        },
-                      ]}
-                    >
-                      {item.label}
-                    </Text>
-                    {/* The selected option is marked by more than its color. */}
-                    {isSelected ? (
-                      <Text aria-hidden style={{ color: colors.foreground, fontSize: theme.fontSize.sm, marginLeft: space[2] }}>{'✓'}</Text>
-                    ) : null}
-                  </Pressable>
-                )
-              }}
+              renderItem={({ item }) => renderOption(item)}
             />
             </View>
           </View>
@@ -189,8 +228,22 @@ const SelectBase = ({
           />
         </View>
       </Modal>
+      )}
     </>
   )
+}
+
+/** Web: ArrowDown and ArrowUp open a closed select, like a native <select>. */
+const openWithArrows = (disabled: boolean, onOpen: () => void): object => {
+  if (Platform.OS !== 'web' || disabled) return {}
+  return {
+    onKeyDown: (event: { key: string; preventDefault: () => void }) => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault()
+        onOpen()
+      }
+    },
+  }
 }
 
 const styles = StyleSheet.create({

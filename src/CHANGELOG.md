@@ -6,6 +6,31 @@ All notable changes to dazo-ui are listed here. The format follows
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-02
+
+### Added
+
+- `Popover`: a panel anchored to its trigger, drawn in the nearest `OverlayHost`. It flips and
+  shifts to stay inside the host, follows its trigger on scroll and resize, supports right-to-left
+  layouts, and can match the trigger's width or scroll past a max height. Escape, Back or a press
+  outside closes it; on the web that press still reaches its target
+  ([#87](https://github.com/ahmedgourmat/dazo-ui/issues/87)).
+- `Menu`, `Menu.Item` and `Menu.Separator`: a list of actions with icons, shortcut hints, a danger
+  tone and disabled items. On the web, arrows, Home, End and typing move between items, and Tab
+  closes it ([#88](https://github.com/ahmedgourmat/dazo-ui/issues/88)).
+- `Tooltip`: shows on hover (after a delay) or keyboard focus on the web, and on a long press on
+  iOS and Android. It stays while hovered and hides on Escape (WCAG 1.4.13); screen readers hear it
+  as the trigger's description or hint ([#89](https://github.com/ahmedgourmat/dazo-ui/issues/89)).
+- `Button` passes `onLongPress`, `aria-expanded`, `aria-haspopup`, `aria-controls`,
+  `aria-describedby` and `accessibilityHint` to its pressable.
+
+### Changed
+
+- `Select` inside an `OverlayHost` opens its options in a panel under the field instead of a
+  centered modal. Without a host it keeps the modal. On the web it now has full keyboard support:
+  ArrowDown/ArrowUp open it, focus starts on the selected option, and arrows, Home, End and typing
+  move between options ([#42](https://github.com/ahmedgourmat/dazo-ui/issues/42)).
+
 ## [2.2.0] - 2026-11-29
 
 ### Added
@@ -223,7 +248,8 @@ one changes both. They will be removed in a future major version.
   plus `useTheme`, `lightTheme` and `darkTheme`.
 - Style props (`padding="md"`, `backgroundColor="primary"`, …) that resolve theme tokens.
 
-[Unreleased]: https://github.com/ahmedgourmat/dazo-ui/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/ahmedgourmat/dazo-ui/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/ahmedgourmat/dazo-ui/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/ahmedgourmat/dazo-ui/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/ahmedgourmat/dazo-ui/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/ahmedgourmat/dazo-ui/compare/v1.0.2...v2.0.0

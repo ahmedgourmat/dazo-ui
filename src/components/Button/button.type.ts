@@ -12,6 +12,18 @@ export interface ButtonProps extends Omit<CommonProps, 'children' | 'scrollable'
     rightIcon?: ReactNode;
     icon?: ReactNode;
     onPress?: () => void;
+    /** Called on a long press (iOS, Android); Tooltip uses it to show on touch screens. */
+    onLongPress?: () => void;
+    /** For buttons that open something (Menu, Popover): whether it is open. */
+    'aria-expanded'?: boolean;
+    /** For buttons that open something: what kind ('menu', 'dialog', 'listbox'). */
+    'aria-haspopup'?: 'menu' | 'dialog' | 'listbox' | 'true' | boolean;
+    /** For buttons that open something: the id of what they open. */
+    'aria-controls'?: string;
+    /** Web: the id of an element that describes the button (a Tooltip sets it). */
+    'aria-describedby'?: string;
+    /** iOS and Android: read after the label, like a tooltip (a Tooltip sets it). */
+    accessibilityHint?: string;
     disabled?: boolean;
     loading?: boolean;
     /** solid: primary action. secondary: muted surface. outline: bordered. ghost: no surface until hovered. */
