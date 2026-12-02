@@ -6,6 +6,8 @@ All notable changes to dazo-ui are listed here. The format follows
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-02
+
 ### Added
 
 - `Popover`: a panel anchored to its trigger, drawn in the nearest `OverlayHost`. It flips and
@@ -246,7 +248,8 @@ one changes both. They will be removed in a future major version.
   plus `useTheme`, `lightTheme` and `darkTheme`.
 - Style props (`padding="md"`, `backgroundColor="primary"`, …) that resolve theme tokens.
 
-[Unreleased]: https://github.com/ahmedgourmat/dazo-ui/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/ahmedgourmat/dazo-ui/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/ahmedgourmat/dazo-ui/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/ahmedgourmat/dazo-ui/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/ahmedgourmat/dazo-ui/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/ahmedgourmat/dazo-ui/compare/v1.0.2...v2.0.0
