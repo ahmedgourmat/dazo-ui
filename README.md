@@ -26,6 +26,8 @@ A small, theme-aware component library for **React Native and the web**. One API
 - [Components](#components)
 - [Overlays: Dialog and Sheet](#overlays-dialog-and-sheet)
 - [Popover, Menu and Tooltip](#popover-menu-and-tooltip)
+- [In-screen navigation: Tabs, SegmentedControl, Accordion, ListItem](#in-screen-navigation-tabs-segmentedcontrol-accordion-listitem)
+- [Expo Router and React Navigation](#expo-router-and-react-navigation)
 - [Toasts](#toasts)
 - [Theming](#theming)
 - [Design system](#design-system)
@@ -561,6 +563,113 @@ A short text that describes a control, usually an icon button. It is never inter
 - **iOS and Android:** a long press shows it for a moment. Screen readers read its text as the trigger's hint.
 - **Screen readers on the web** hear it as the trigger's description (`aria-describedby`); the trigger keeps its own name.
 - **`disabled`** turns it off; `open` / `onOpenChange` control it.
+
+## In-screen navigation: Tabs, SegmentedControl, Accordion, ListItem
+
+### Tabs
+
+```tsx
+<Tabs defaultValue="overview">
+  <Tabs.List accessibilityLabel="Project">
+    <Tabs.Tab value="overview" label="Overview" />
+    <Tabs.Tab value="issues" label="Issues" badge={12} />
+    <Tabs.Tab value="security" label="Security" disabled />
+  </Tabs.List>
+  <Tabs.Panel value="overview">…</Tabs.Panel>
+  <Tabs.Panel value="issues">…</Tabs.Panel>
+</Tabs>
+```
+
+Views of the same screen. It is not the app's tab bar, which belongs to your navigator.
+
+- **Selection:** controlled with `value` / `onChange`, or uncontrolled with `defaultValue`. Without one, the first enabled tab is selected. A value without an enabled tab falls back to it too.
+- **Panels** mount the first time their tab is selected and then stay mounted while hidden, keeping their state and scroll position. `unmountOnHide` unmounts a panel whenever another tab is selected.
+- **The tab row** scrolls sideways when the tabs don't fit, keeping the selected one in view. `fullWidth` shares the width equally instead. An indicator slides under the selected tab.
+- **Keyboard (web):** only the selected tab is in the Tab order. Arrows move between tabs (skipping disabled ones) and select them; with `activation="manual"` they only move focus, and Enter or Space selects, for panels that are slow to show.
+- **`badge`:** a string or number becomes a small Badge after the label.
+
+### SegmentedControl
+
+```tsx
+<SegmentedControl
+  accessibilityLabel="Period"
+  value={period}
+  onChange={setPeriod}
+  options={[{ label: 'Day', value: 'day' }, { label: 'Week', value: 'week' }, { label: 'Month', value: 'month' }]}
+/>
+```
+
+Two to five mutually exclusive options, with a thumb that slides to the selected one (a radio group for screen readers). Takes `size` (`sm` · `md` · `lg`), `fullWidth` (equal segments), `disabled`, and options with `icon` or `disabled`. On the web, arrows move and select, and only the selected segment is in the Tab order.
+
+### Accordion
+
+```tsx
+<Accordion defaultValue="shipping" collapsible>
+  <Accordion.Item value="shipping" title="Shipping" description="Times and costs">…</Accordion.Item>
+  <Accordion.Item value="returns" title="Returns">…</Accordion.Item>
+</Accordion>
+```
+
+- **`type`:** `single` (default) keeps one item open; `collapsible` lets it close, leaving all closed. `type="multiple"` lets any number open (`value` / `defaultValue` are then arrays).
+- **Headers** are buttons inside headings (`headingLevel`, default 3) with `aria-expanded`; the content is a region labelled by its header.
+- **The height animates**, with CSS on the web and Animated on iOS and Android, and follows content that grows while open. It doesn't animate when the user asks for reduced motion.
+- **Closed content** stays mounted (it keeps its state) but is hidden from screen readers and from Tab.
+
+### ListItem and ListGroup
+
+```tsx
+<ListGroup title="Account" footer="Changes apply to every device.">
+  <ListItem title="Profile" description="Name, photo" leading={<Avatar name="Ada" />} trailing="chevron" onPress={openProfile} />
+  <ListItem title="Notifications" trailing={<Switch accessibilityLabel="Notifications" />} />
+  <ListItem title="Documentation" href="https://…" trailing="chevron" />
+</ListGroup>
+```
+
+- **Content:** `title`, `description` (two lines at most), `leading` (an Avatar, an icon) and `trailing` (`'chevron'`, a value, a Badge, a Switch…). The chevron follows the reading direction.
+- **Pressable** with `onPress`; **a link** with `href`. On the web it is a real `<a>` (`hrefAttrs` sets `target` and `rel`). On iOS and Android a full URL opens with `Linking`, unless `onPress` handles it.
+- **With Expo Router:** `<Link href="/settings" asChild><ListItem title="Settings" /></Link>`. Link passes `onPress` and `href`, and handles the navigation.
+- **With a control in `trailing`** (a Switch), don't make the row pressable: the control stays its own button for screen readers.
+- **`selected`** marks the current item; **`disabled`**; skeleton mode inside `<Skeleton loading>`.
+- **`ListGroup`** draws its items in a rounded panel with lines between them, with an optional `title` (which also names the group) and `footer`.
+
+## Expo Router and React Navigation
+
+`dazo-ui/navigation` themes your navigator with dazo-ui: headers, the tab bar and screen backgrounds use its colors and fonts, and switch to dark mode with it. It doesn't depend on React Navigation: the theme is a plain object with React Navigation 7's shape.
+
+```tsx
+import { OverlayHost, ThemeProvider } from 'dazo-ui'
+import { useNavigationTheme } from 'dazo-ui/navigation'
+import { Stack } from 'expo-router'
+import { ThemeProvider as NavigationThemeProvider } from 'expo-router/react-navigation'
+
+function RootNavigator() {
+  return (
+    <NavigationThemeProvider value={useNavigationTheme()}>
+      {/* For overlays opened from headers. */}
+      <OverlayHost>
+        <Stack />
+      </OverlayHost>
+    </NavigationThemeProvider>
+  )
+}
+
+export default function RootLayout() {
+  return (
+    <ThemeProvider>
+      <RootNavigator />
+    </ThemeProvider>
+  )
+}
+```
+
+With React Navigation alone, pass it to `<NavigationContainer theme={useNavigationTheme()}>`. `toNavigationTheme(theme)` does the same conversion outside components.
+
+- **OverlayHosts:** one around the navigator (for menus in headers, which are drawn outside the screens), and one in each screen for what the screen opens. A screen's host ends above the tab bar, so sheets and toasts never sit under it, and its overlays unmount with the screen when you navigate away.
+- **iOS native modals** (`presentation: 'modal'`) are drawn above the whole app, the root host included: give the modal screen its own host.
+- **Android Back** closes the open overlay first; the next Back goes back a screen.
+- **Fonts:** keep the splash screen up until your fonts load, so tab indicators and popovers aren't measured with the fallback font.
+
+The docs site's guide (*Expo Router and React Navigation*) covers every case, and [`apps/router-example`](apps/router-example) runs each of them.
 
 ## Toasts
 

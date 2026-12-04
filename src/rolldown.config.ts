@@ -20,9 +20,15 @@ type Format = 'es' | 'cjs'
 
 // dazo-ui/server and dazo-ui/next only make sense on the web (server rendering
 // through react-native-web), so the native builds leave them out.
+// dazo-ui/navigation (React Navigation themes) is for every platform.
 const inputs = {
-  native: { index: 'index.ts' },
-  web: { index: 'index.ts', 'server/index': 'server/index.tsx', 'server/next': 'server/next.tsx' },
+  native: { index: 'index.ts', 'navigation/index': 'navigation/index.ts' },
+  web: {
+    index: 'index.ts',
+    'navigation/index': 'navigation/index.ts',
+    'server/index': 'server/index.tsx',
+    'server/next': 'server/next.tsx',
+  },
 } as const
 
 const build = (platform: Platform, format: Format, types = false): RolldownOptions => ({

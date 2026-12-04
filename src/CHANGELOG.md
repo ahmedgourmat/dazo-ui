@@ -6,6 +6,30 @@ All notable changes to dazo-ui are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `Tabs`, `Tabs.List`, `Tabs.Tab` and `Tabs.Panel`: views of the same screen, with a sliding
+  indicator, a tab row that scrolls and keeps the selected tab in view, badges, and disabled tabs.
+  Panels mount on first visit and stay mounted (`unmountOnHide` to opt out). On the web, arrows
+  move between tabs and select them (`activation="manual"` to only move focus)
+  ([#90](https://github.com/ahmedgourmat/dazo-ui/issues/90)).
+- `SegmentedControl`: two to five options with a sliding thumb, sizes, `fullWidth` and disabled
+  options; a radio group for screen readers ([#91](https://github.com/ahmedgourmat/dazo-ui/issues/91)).
+- `Accordion` and `Accordion.Item`: `single` (optionally `collapsible`) or `multiple`, headers in
+  headings with `aria-expanded`, and a height animation (CSS on the web, Animated on iOS and
+  Android) that follows growing content; closed content is hidden from screen readers and Tab
+  ([#92](https://github.com/ahmedgourmat/dazo-ui/issues/92)).
+- `ListItem` and `ListGroup`: rows with leading and trailing content, pressable or a link (`href`:
+  a real `<a>` on the web, `Linking` on iOS and Android, or Expo Router's `<Link asChild>`), a
+  selected state and skeleton mode; groups with a title, a footer and lines between items
+  ([#93](https://github.com/ahmedgourmat/dazo-ui/issues/93)).
+- `dazo-ui/navigation`: `useNavigationTheme()` and `toNavigationTheme()` turn the dazo-ui theme
+  into a React Navigation / Expo Router theme, so headers and tab bars match the app and follow dark
+  mode. No dependency on React Navigation ([#94](https://github.com/ahmedgourmat/dazo-ui/issues/94)).
+- A guide for Expo Router and React Navigation (in the docs site and the README), and
+  `apps/router-example`, an Expo Router app that runs every case in it and is bundled in CI
+  ([#94](https://github.com/ahmedgourmat/dazo-ui/issues/94)).
+
 ## [2.3.0] - 2026-12-02
 
 ### Added

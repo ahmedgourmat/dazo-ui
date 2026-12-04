@@ -1,5 +1,5 @@
 [
-  { "name": "web: whole library", "path": "dist/web/index.js", "import": "*", "limit": "20.8 kB" },
+  { "name": "web: whole library", "path": "dist/web/index.js", "import": "*", "limit": "23.85 kB" },
   { "name": "web: Button only", "path": "dist/web/index.js", "import": "{ Button }", "limit": "3.85 kB" },
   { "name": "web: Avatar only", "path": "dist/web/index.js", "import": "{ Avatar }", "limit": "3.35 kB" },
   { "name": "web: Badge only", "path": "dist/web/index.js", "import": "{ Badge }", "limit": "3.4 kB" },
@@ -18,9 +18,14 @@
   { "name": "web: OverlayHost + Menu", "path": "dist/web/index.js", "import": "{ OverlayHost, Menu }", "limit": "6.15 kB" },
   { "name": "web: OverlayHost + Tooltip", "path": "dist/web/index.js", "import": "{ OverlayHost, Tooltip }", "limit": "5.45 kB" },
   { "name": "web: Select", "path": "dist/web/index.js", "import": "{ Select }", "limit": "7.8 kB" },
+  { "name": "web: Tabs", "path": "dist/web/index.js", "import": "{ Tabs }", "limit": "5.8 kB" },
+  { "name": "web: SegmentedControl", "path": "dist/web/index.js", "import": "{ SegmentedControl }", "limit": "4.7 kB" },
+  { "name": "web: Accordion", "path": "dist/web/index.js", "import": "{ Accordion }", "limit": "3.9 kB" },
+  { "name": "web: ListItem + ListGroup", "path": "dist/web/index.js", "import": "{ ListItem, ListGroup }", "limit": "3.3 kB" },
+  { "name": "web: dazo-ui/navigation", "path": "dist/web/navigation/index.js", "import": "{ useNavigationTheme }", "limit": "1.75 kB" },
   { "name": "web: dazo-ui/server", "path": "dist/web/server/index.js", "import": "{ getStyleElement }", "limit": "0.3 kB" },
   { "name": "web: dazo-ui/next", "path": "dist/web/server/next.js", "import": "{ DazoStyles }", "limit": "0.4 kB" },
-  { "name": "native: whole library", "path": "dist/native/index.js", "import": "*", "limit": "19.65 kB" },
+  { "name": "native: whole library", "path": "dist/native/index.js", "import": "*", "limit": "22.8 kB" },
   { "name": "native: Button only", "path": "dist/native/index.js", "import": "{ Button }", "limit": "3.65 kB" },
   { "name": "native: Avatar only", "path": "dist/native/index.js", "import": "{ Avatar }", "limit": "3.25 kB" },
   { "name": "native: Badge only", "path": "dist/native/index.js", "import": "{ Badge }", "limit": "3.3 kB" },
@@ -38,5 +43,10 @@
   { "name": "native: OverlayHost + Popover", "path": "dist/native/index.js", "import": "{ OverlayHost, Popover }", "limit": "4.5 kB" },
   { "name": "native: OverlayHost + Menu", "path": "dist/native/index.js", "import": "{ OverlayHost, Menu }", "limit": "5.1 kB" },
   { "name": "native: OverlayHost + Tooltip", "path": "dist/native/index.js", "import": "{ OverlayHost, Tooltip }", "limit": "4.7 kB" },
-  { "name": "native: Select", "path": "dist/native/index.js", "import": "{ Select }", "limit": "6.8 kB" }
+  { "name": "native: Select", "path": "dist/native/index.js", "import": "{ Select }", "limit": "6.8 kB" },
+  { "name": "native: Tabs", "path": "dist/native/index.js", "import": "{ Tabs }", "limit": "5.2 kB" },
+  { "name": "native: SegmentedControl", "path": "dist/native/index.js", "import": "{ SegmentedControl }", "limit": "4.05 kB" },
+  { "name": "native: Accordion", "path": "dist/native/index.js", "import": "{ Accordion }", "limit": "3.75 kB" },
+  { "name": "native: ListItem + ListGroup", "path": "dist/native/index.js", "import": "{ ListItem, ListGroup }", "limit": "3.1 kB" },
+  { "name": "native: dazo-ui/navigation", "path": "dist/native/navigation/index.js", "import": "{ useNavigationTheme }", "limit": "1.7 kB" }
 ]

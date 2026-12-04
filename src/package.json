@@ -41,6 +41,9 @@
   "types": "./dist/web/index.d.ts",
   "typesVersions": {
     "*": {
+      "navigation": [
+        "./dist/web/navigation/index.d.ts"
+      ],
       "server": [
         "./dist/web/server/index.d.ts"
       ],
@@ -90,6 +93,34 @@
       "default": {
         "types": "./dist/web/index.d.ts",
         "default": "./dist/web/index.js"
+      }
+    },
+    "./navigation": {
+      "react-native": {
+        "import": {
+          "types": "./dist/web/navigation/index.d.ts",
+          "default": "./dist/native/navigation/index.js"
+        },
+        "require": {
+          "types": "./dist/web/navigation/index.d.cts",
+          "default": "./dist/native/navigation/index.cjs"
+        },
+        "default": {
+          "types": "./dist/web/navigation/index.d.ts",
+          "default": "./dist/native/navigation/index.js"
+        }
+      },
+      "import": {
+        "types": "./dist/web/navigation/index.d.ts",
+        "default": "./dist/web/navigation/index.js"
+      },
+      "require": {
+        "types": "./dist/web/navigation/index.d.cts",
+        "default": "./dist/web/navigation/index.cjs"
+      },
+      "default": {
+        "types": "./dist/web/navigation/index.d.ts",
+        "default": "./dist/web/navigation/index.js"
       }
     },
     "./server": {

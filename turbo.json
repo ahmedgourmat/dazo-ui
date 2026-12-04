@@ -11,6 +11,11 @@
       "cache": false,
       "persistent": true
     },
+    "dazo-ui#dev": {
+      "dependsOn": ["build"],
+      "cache": false,
+      "persistent": true
+    },
     "lint": {
       "dependsOn": ["^build"]
     },

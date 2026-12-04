@@ -6,6 +6,7 @@ import { FormSection } from './showcase/sections/FormSection'
 import { OverlaysSection } from './showcase/sections/OverlaysSection'
 import { PopoverSection } from './showcase/sections/PopoverSection'
 import { MenuTooltipSection } from './showcase/sections/MenuTooltipSection'
+import { NavigationSection } from './showcase/sections/NavigationSection'
 import { HeroSection } from './showcase/sections/HeroSection'
 import { TableSection } from './showcase/sections/TableSection'
 import { TextContainerSection } from './showcase/sections/TextContainerSection'
@@ -36,6 +37,7 @@ export default function App(): React.JSX.Element {
           <OverlaysSection />
           <PopoverSection />
           <MenuTooltipSection />
+          <NavigationSection />
           <BuildingBlocksSection />
           <TableSection />
         </Container>

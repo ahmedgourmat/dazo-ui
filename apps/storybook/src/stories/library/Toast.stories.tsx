@@ -36,3 +36,50 @@ export const Playground: Story = {
     </Toaster>
   ),
 }
+
+const Tones = () => {
+  const { toast } = useToast()
+  const tones = ['neutral', 'info', 'success', 'warning', 'danger'] as const
+  return (
+    <Container flexDirection='row' flexWrap='wrap' gap='sm' padding='lg'>
+      {tones.map((tone) => (
+        <Button key={tone} label={tone} variant='outline' onPress={() => toast({ title: `A ${tone} toast`, description: 'With a description.', tone })} />
+      ))}
+    </Container>
+  )
+}
+
+export const AllTones: Story = {
+  render: (args) => (
+    <Toaster {...args} style={{ height: 480 }}>
+      <Tones />
+    </Toaster>
+  ),
+}
+
+const Upload = () => {
+  const { toast } = useToast()
+  const start = () => {
+    // Same id: the second toast replaces the first instead of stacking.
+    toast({ id: 'upload', title: 'Uploading report.pdf…', duration: Infinity })
+    setTimeout(() => toast({ id: 'upload', title: 'Uploaded report.pdf', tone: 'success' }), 1500)
+  }
+  return (
+    <Container padding='lg'>
+      <Button label='Upload a file' onPress={start} />
+    </Container>
+  )
+}
+
+export const ReplaceById: Story = {
+  render: (args) => (
+    <Toaster {...args} style={{ height: 480 }}>
+      <Upload />
+    </Toaster>
+  ),
+}
+
+export const TopPlacement: Story = {
+  args: { placement: 'top' },
+  render: Playground.render,
+}
