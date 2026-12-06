@@ -1,10 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Slider } from 'dazo-ui'
+import { Slider, type SliderSingleProps } from 'dazo-ui'
+import type { JSX } from 'react'
 import { fn } from 'storybook/test'
+
+// Slider's props are a union (one thumb, or `range` with two), which
+// Storybook's controls can't type; the controls are for the one-thumb slider,
+// and the Range story renders its own.
+const OneThumb = Slider as (props: SliderSingleProps) => JSX.Element
 
 const meta = {
   title: 'Library/Slider',
-  component: Slider,
+  component: OneThumb,
   tags: ['autodocs'],
   argTypes: {
     size: { control: 'inline-radio', options: ['sm', 'md', 'lg', 'xl'] },
@@ -30,7 +36,7 @@ const meta = {
       </div>
     ),
   ],
-} satisfies Meta<typeof Slider>
+} satisfies Meta<typeof OneThumb>
 
 export default meta
 type Story = StoryObj<typeof meta>
