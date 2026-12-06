@@ -29,6 +29,32 @@ All notable changes to dazo-ui are listed here. The format follows
 - A guide for Expo Router and React Navigation (in the docs site and the README), and
   `apps/router-example`, an Expo Router app that runs every case in it and is bundled in CI
   ([#94](https://github.com/ahmedgourmat/dazo-ui/issues/94)).
+- `Slider`: one value, or a range with two thumbs (`range`). `step` handles fractions exactly.
+  `onChange` fires per step while dragging and `onSlidingComplete` once on release. Dragging uses
+  pointer events on the web and PanResponder on iOS and Android (a swipe across it still scrolls).
+  The web has arrow, Page Up / Page Down, Home and End keys; screen readers get adjustable
+  thumbs. Also vertical, sizes, right-to-left and FormField. No Animated on the web
+  ([#95](https://github.com/ahmedgourmat/dazo-ui/issues/95)).
+- `Combobox`: a text field whose list narrows as you type, ignoring case and accents. The list is
+  virtualized (`FlatList`). Focus stays in the field (`aria-activedescendant` on the web).
+  Supports server search (`filter={false}`, `onInputChange`, `loading`), `allowCustomValue` and
+  input-method composition. On iOS and Android the list stays above the keyboard. It needs an
+  OverlayHost ([#96](https://github.com/ahmedgourmat/dazo-ui/issues/96)).
+- `OtpInput`: one-time codes and PINs, with one real text field behind the cells. Pasting, the
+  iOS text-message suggestion, Android SMS autofill and the browser's one-time-code autofill
+  work. `onComplete` fires once. The caret blinks, except with reduced motion
+  ([#97](https://github.com/ahmedgourmat/dazo-ui/issues/97)).
+- `DatePicker` (date, time, datetime): the browser's own input on the web. On iOS and Android it
+  uses `communityDateTimePicker(DateTimePicker)` from @react-native-community/datetimepicker
+  (no dependency): Android's system dialogs, and iOS's inline calendar in a Dialog. Dates are
+  read and written in local time, never as UTC midnight, and kept between `minimumDate` and
+  `maximumDate` ([#98](https://github.com/ahmedgourmat/dazo-ui/issues/98)).
+
+### Changed
+
+- Popover, Menu, Tooltip, Select and Combobox share a floating layer. It can now hold a list that
+  scrolls itself, and on iOS and Android it can stay above the on-screen keyboard. This adds
+  about 70 bytes to each of them on iOS and Android.
 
 ## [2.3.0] - 2026-12-02
 
