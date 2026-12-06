@@ -6,6 +6,8 @@ All notable changes to dazo-ui are listed here. The format follows
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-06
+
 ### Added
 
 - `Tabs`, `Tabs.List`, `Tabs.Tab` and `Tabs.Panel`: views of the same screen, with a sliding
@@ -298,7 +300,8 @@ one changes both. They will be removed in a future major version.
   plus `useTheme`, `lightTheme` and `darkTheme`.
 - Style props (`padding="md"`, `backgroundColor="primary"`, …) that resolve theme tokens.
 
-[Unreleased]: https://github.com/ahmedgourmat/dazo-ui/compare/v2.3.0...HEAD
+[Unreleased]: https://github.com/ahmedgourmat/dazo-ui/compare/v2.4.0...HEAD
+[2.4.0]: https://github.com/ahmedgourmat/dazo-ui/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/ahmedgourmat/dazo-ui/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/ahmedgourmat/dazo-ui/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/ahmedgourmat/dazo-ui/compare/v2.0.0...v2.1.0
