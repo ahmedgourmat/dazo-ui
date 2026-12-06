@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Avatar, Badge, Button, Container, Input, Skeleton, Switch, Text } from 'dazo-ui'
+import { useState } from 'react'
+import { Avatar, Badge, Button, Container, FormField, Input, Skeleton, Switch, Text } from 'dazo-ui'
+import { Rating } from './Rating'
 
 const meta = {
   title: 'Library/Skeleton',
@@ -44,4 +46,27 @@ export const Blocks: Story = {
       <Skeleton lines={3} />
     </Container>
   ),
+}
+
+// Your own component: useSkeleton() is true inside <Skeleton loading>, so it can draw
+// a placeholder of its own size, next to the dazo-ui components that do it for you.
+export const CustomComponent: Story = {
+  render: () => {
+    const [loading, setLoading] = useState(true)
+    const [rating, setRating] = useState(4)
+    return (
+      <Container gap='md' width={360}>
+        <Switch label='Loading' checked={loading} onChange={setLoading} />
+        <Skeleton loading={loading}>
+          <Container gap='md'>
+            <FormField label='Your rating'>
+              <Rating value={rating} onChange={setRating} />
+            </FormField>
+            <Input value='Fast delivery, well packed.' placeholder='Comment' />
+            <Button label='Update review' />
+          </Container>
+        </Skeleton>
+      </Container>
+    )
+  },
 }

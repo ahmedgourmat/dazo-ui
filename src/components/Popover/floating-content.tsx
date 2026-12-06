@@ -8,6 +8,7 @@ import { useOverlayHost } from '../Overlay/overlay.context'
 import { Portal } from '../Overlay/portal'
 import { usePresence } from '../Overlay/presence'
 import { useFloatingBehavior } from './floating'
+import { useKeyboardTop } from './keyboard-top'
 import { inWindow, measureRelative } from './measure'
 import { computePosition, type Placement, type Rect, type Size } from './position'
 
@@ -27,6 +28,14 @@ export type FloatingContentProps = {
   matchTriggerWidth?: boolean
   /** The content scrolls past this height (and never grows past the room it has). */
   maxHeight?: number
+  /**
+   * The content's full height, when it is known: a list that scrolls itself
+   * (Combobox's FlatList, with rows of a fixed height). The content is then
+   * not wrapped in a ScrollView, which can't hold a virtualized list.
+   */
+  listHeight?: number
+  /** iOS and Android: stay above the on-screen keyboard (it opens from a text field). */
+  avoidKeyboard?: boolean
   /** Accessibility: the content's role and name, and the id the trigger points to. */
   role: string
   accessibilityLabel?: string
@@ -64,6 +73,8 @@ export const FloatingContent = ({
   offset,
   matchTriggerWidth = false,
   maxHeight,
+  listHeight,
+  avoidKeyboard = false,
   role,
   accessibilityLabel,
   nativeID,
@@ -83,7 +94,7 @@ export const FloatingContent = ({
   const content = useRef<View>(null)
 
   // Where the trigger is (relative to the host) and the content's own size.
-  const [measured, setMeasured] = useState<{ anchor: Rect; host: Size } | null>(null)
+  const [measured, setMeasured] = useState<{ anchor: Rect; host: Size; top: number } | null>(null)
   const [width, setWidth] = useState<number | null>(null)
   const [height, setHeight] = useState<number | null>(null)
 
@@ -105,13 +116,20 @@ export const FloatingContent = ({
     if (open) measure()
   }, [open, measure])
 
+  const keyboardTop = useKeyboardTop(avoidKeyboard)
   const contentWidth = matchTriggerWidth && measured ? measured.anchor.width : width
+  const naturalHeight = listHeight ?? height
+  // The part of the host above the keyboard, while it is up.
+  const room =
+    measured && keyboardTop !== null
+      ? { width: measured.host.width, height: Math.max(0, Math.min(measured.host.height, keyboardTop - measured.top)) }
+      : measured?.host
   const position =
-    measured && contentWidth !== null && height !== null
+    measured && room && contentWidth !== null && naturalHeight !== null
       ? computePosition({
           anchor: measured.anchor,
-          content: { width: contentWidth, height: maxHeight ? Math.min(height, maxHeight) : height },
-          host: measured.host,
+          content: { width: contentWidth, height: maxHeight ? Math.min(naturalHeight, maxHeight) : naturalHeight },
+          host: room,
           placement,
           offset,
           margin: MARGIN,
@@ -192,14 +210,18 @@ export const FloatingContent = ({
           style,
         ]}
       >
-        <ScrollView
-          bounces={false}
-          // The content's full height, before any max height: what it would need.
-          onContentSizeChange={(_, contentHeight) => setHeight(contentHeight + 2 * border)}
-          keyboardShouldPersistTaps='handled'
-        >
-          {children}
-        </ScrollView>
+        {listHeight !== undefined ? (
+          children
+        ) : (
+          <ScrollView
+            bounces={false}
+            // The content's full height, before any max height: what it would need.
+            onContentSizeChange={(_, contentHeight) => setHeight(contentHeight + 2 * border)}
+            keyboardShouldPersistTaps='handled'
+          >
+            {children}
+          </ScrollView>
+        )}
       </Motion>
     </Portal>
   )

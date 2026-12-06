@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Checkbox, Container, FormField, Input, Select, Textarea } from 'dazo-ui'
+import { Button, Checkbox, Container, FormField, Input, Select, Textarea } from 'dazo-ui'
+import { Rating } from './Rating'
 
 const meta = {
   title: 'Library/FormField',
@@ -58,4 +60,29 @@ export const EveryControl: Story = {
       </FormField>
     </Container>
   ),
+}
+
+// Your own control: useFormField() gives it the field's label and description ids and its state.
+// Submit without a rating to see the error wired to it.
+export const CustomControl: Story = {
+  render: () => {
+    const [rating, setRating] = useState(0)
+    const [submitted, setSubmitted] = useState(false)
+    return (
+      <Container width={380} gap='md'>
+        <FormField
+          label='How was your order?'
+          helperText='One star is bad, five is great.'
+          error={submitted && rating === 0 ? 'Pick a rating to continue' : undefined}
+          required
+        >
+          <Rating value={rating} onChange={setRating} />
+        </FormField>
+        <FormField label='Disabled' disabled>
+          <Rating value={3} onChange={() => {}} />
+        </FormField>
+        <Button label='Send feedback' onPress={() => setSubmitted(true)} />
+      </Container>
+    )
+  },
 }

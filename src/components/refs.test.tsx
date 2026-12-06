@@ -3,7 +3,7 @@ import { createRef, useRef, type JSX } from 'react'
 import type { ScrollView, Text as RNText, TextInput, View } from 'react-native'
 import { describe, expect, it, vi } from 'vitest'
 import { renderWithTheme } from '../test/utils'
-import { Avatar, Badge, Button, Checkbox, Container, Divider, FileInput, Input, Progress, RadioGroup, Select, Spinner, Switch, Table, Text, Textarea } from '../index'
+import { Avatar, Badge, Button, Checkbox, Combobox, Container, DatePicker, Divider, FileInput, Input, OtpInput, OverlayHost, Progress, RadioGroup, Select, Slider, Spinner, Switch, Table, Text, Textarea } from '../index'
 
 // Issue #48. In React 19 `ref` is a normal prop, so every component takes one
 // and hands it to the element that matters most. react-native-web makes that
@@ -192,6 +192,10 @@ describe('every component takes a testID, on the same element as its ref (#79)',
     ['Spinner', (ref, id) => <Spinner ref={ref as never} testID={id} />],
     ['Progress', (ref, id) => <Progress ref={ref as never} testID={id} value={10} />],
     ['Avatar', (ref, id) => <Avatar ref={ref as never} testID={id} name='Ada Lovelace' />],
+    ['Slider', (ref, id) => <Slider ref={ref as never} testID={id} label='Volume' />],
+    ['OtpInput', (ref, id) => <OtpInput ref={ref as never} testID={id} />],
+    ['Combobox', (ref, id) => <OverlayHost><Combobox ref={ref as never} testID={id} label='Country' options={options} /></OverlayHost>],
+    ['DatePicker', (ref, id) => <OverlayHost><DatePicker ref={ref as never} testID={id} label='Check-in' /></OverlayHost>],
     ['Badge', (ref, id) => <Badge ref={ref as never} testID={id}>New</Badge>],
     ['Divider', (ref, id) => <Divider ref={ref as never} testID={id} />],
   ]

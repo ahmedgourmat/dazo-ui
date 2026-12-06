@@ -6,6 +6,58 @@ All notable changes to dazo-ui are listed here. The format follows
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-06
+
+### Added
+
+- `Tabs`, `Tabs.List`, `Tabs.Tab` and `Tabs.Panel`: views of the same screen, with a sliding
+  indicator, a tab row that scrolls and keeps the selected tab in view, badges, and disabled tabs.
+  Panels mount on first visit and stay mounted (`unmountOnHide` to opt out). On the web, arrows
+  move between tabs and select them (`activation="manual"` to only move focus)
+  ([#90](https://github.com/ahmedgourmat/dazo-ui/issues/90)).
+- `SegmentedControl`: two to five options with a sliding thumb, sizes, `fullWidth` and disabled
+  options; a radio group for screen readers ([#91](https://github.com/ahmedgourmat/dazo-ui/issues/91)).
+- `Accordion` and `Accordion.Item`: `single` (optionally `collapsible`) or `multiple`, headers in
+  headings with `aria-expanded`, and a height animation (CSS on the web, Animated on iOS and
+  Android) that follows growing content; closed content is hidden from screen readers and Tab
+  ([#92](https://github.com/ahmedgourmat/dazo-ui/issues/92)).
+- `ListItem` and `ListGroup`: rows with leading and trailing content, pressable or a link (`href`:
+  a real `<a>` on the web, `Linking` on iOS and Android, or Expo Router's `<Link asChild>`), a
+  selected state and skeleton mode; groups with a title, a footer and lines between items
+  ([#93](https://github.com/ahmedgourmat/dazo-ui/issues/93)).
+- `dazo-ui/navigation`: `useNavigationTheme()` and `toNavigationTheme()` turn the dazo-ui theme
+  into a React Navigation / Expo Router theme, so headers and tab bars match the app and follow dark
+  mode. No dependency on React Navigation ([#94](https://github.com/ahmedgourmat/dazo-ui/issues/94)).
+- A guide for Expo Router and React Navigation (in the docs site and the README), and
+  `apps/router-example`, an Expo Router app that runs every case in it and is bundled in CI
+  ([#94](https://github.com/ahmedgourmat/dazo-ui/issues/94)).
+- `Slider`: one value, or a range with two thumbs (`range`). `step` handles fractions exactly.
+  `onChange` fires per step while dragging and `onSlidingComplete` once on release. Dragging uses
+  pointer events on the web and PanResponder on iOS and Android (a swipe across it still scrolls).
+  The web has arrow, Page Up / Page Down, Home and End keys; screen readers get adjustable
+  thumbs. Also vertical, sizes, right-to-left and FormField. No Animated on the web
+  ([#95](https://github.com/ahmedgourmat/dazo-ui/issues/95)).
+- `Combobox`: a text field whose list narrows as you type, ignoring case and accents. The list is
+  virtualized (`FlatList`). Focus stays in the field (`aria-activedescendant` on the web).
+  Supports server search (`filter={false}`, `onInputChange`, `loading`), `allowCustomValue` and
+  input-method composition. On iOS and Android the list stays above the keyboard. It needs an
+  OverlayHost ([#96](https://github.com/ahmedgourmat/dazo-ui/issues/96)).
+- `OtpInput`: one-time codes and PINs, with one real text field behind the cells. Pasting, the
+  iOS text-message suggestion, Android SMS autofill and the browser's one-time-code autofill
+  work. `onComplete` fires once. The caret blinks, except with reduced motion
+  ([#97](https://github.com/ahmedgourmat/dazo-ui/issues/97)).
+- `DatePicker` (date, time, datetime): the browser's own input on the web. On iOS and Android it
+  uses `communityDateTimePicker(DateTimePicker)` from @react-native-community/datetimepicker
+  (no dependency): Android's system dialogs, and iOS's inline calendar in a Dialog. Dates are
+  read and written in local time, never as UTC midnight, and kept between `minimumDate` and
+  `maximumDate` ([#98](https://github.com/ahmedgourmat/dazo-ui/issues/98)).
+
+### Changed
+
+- Popover, Menu, Tooltip, Select and Combobox share a floating layer. It can now hold a list that
+  scrolls itself, and on iOS and Android it can stay above the on-screen keyboard. This adds
+  about 70 bytes to each of them on iOS and Android.
+
 ## [2.3.0] - 2026-12-02
 
 ### Added
@@ -248,7 +300,8 @@ one changes both. They will be removed in a future major version.
   plus `useTheme`, `lightTheme` and `darkTheme`.
 - Style props (`padding="md"`, `backgroundColor="primary"`, …) that resolve theme tokens.
 
-[Unreleased]: https://github.com/ahmedgourmat/dazo-ui/compare/v2.3.0...HEAD
+[Unreleased]: https://github.com/ahmedgourmat/dazo-ui/compare/v2.4.0...HEAD
+[2.4.0]: https://github.com/ahmedgourmat/dazo-ui/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/ahmedgourmat/dazo-ui/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/ahmedgourmat/dazo-ui/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/ahmedgourmat/dazo-ui/compare/v2.0.0...v2.1.0

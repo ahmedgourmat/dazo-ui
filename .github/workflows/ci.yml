@@ -36,7 +36,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # typecheck: library + its tests + mobile app (web/storybook typecheck inside their build)
+      # typecheck: library + its tests + mobile and router-example apps (web/storybook typecheck inside their build)
       # lint:      library + web and storybook apps (ESLint)
       # test:      library component tests (Vitest), run once for the web and once for the native files,
       #            and apps/native-tests: the native build rendered by React Native itself (Jest)
@@ -46,7 +46,7 @@ jobs:
       - run: pnpm turbo run typecheck lint test build check:package size
 
   mobile-bundle:
-    name: Bundle mobile app with Metro (Android)
+    name: Bundle mobile apps with Metro (Android)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -59,9 +59,10 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # Builds dazo-ui first, then bundles apps/mobile the way a real
-      # React Native app consumes the package (react-native export condition).
-      - run: pnpm turbo run bundle:android --filter=mobile
+      # Builds dazo-ui first, then bundles apps/mobile and apps/router-example
+      # (Expo Router, dazo-ui/navigation) the way a real React Native app
+      # consumes the package (react-native export condition).
+      - run: pnpm turbo run bundle:android --filter=mobile --filter=router-example
 
   visual:
     name: Screenshots (Playwright)

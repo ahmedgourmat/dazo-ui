@@ -26,6 +26,9 @@ A small, theme-aware component library for **React Native and the web**. One API
 - [Components](#components)
 - [Overlays: Dialog and Sheet](#overlays-dialog-and-sheet)
 - [Popover, Menu and Tooltip](#popover-menu-and-tooltip)
+- [In-screen navigation: Tabs, SegmentedControl, Accordion, ListItem](#in-screen-navigation-tabs-segmentedcontrol-accordion-listitem)
+- [Advanced inputs: Slider, OtpInput, Combobox, DatePicker](#advanced-inputs-slider-otpinput-combobox-datepicker)
+- [Expo Router and React Navigation](#expo-router-and-react-navigation)
 - [Toasts](#toasts)
 - [Theming](#theming)
 - [Design system](#design-system)
@@ -562,6 +565,175 @@ A short text that describes a control, usually an icon button. It is never inter
 - **Screen readers on the web** hear it as the trigger's description (`aria-describedby`); the trigger keeps its own name.
 - **`disabled`** turns it off; `open` / `onOpenChange` control it.
 
+## In-screen navigation: Tabs, SegmentedControl, Accordion, ListItem
+
+### Tabs
+
+```tsx
+<Tabs defaultValue="overview">
+  <Tabs.List accessibilityLabel="Project">
+    <Tabs.Tab value="overview" label="Overview" />
+    <Tabs.Tab value="issues" label="Issues" badge={12} />
+    <Tabs.Tab value="security" label="Security" disabled />
+  </Tabs.List>
+  <Tabs.Panel value="overview">…</Tabs.Panel>
+  <Tabs.Panel value="issues">…</Tabs.Panel>
+</Tabs>
+```
+
+Views of the same screen. It is not the app's tab bar, which belongs to your navigator.
+
+- **Selection:** controlled with `value` / `onChange`, or uncontrolled with `defaultValue`. Without one, the first enabled tab is selected. A value without an enabled tab falls back to it too.
+- **Panels** mount the first time their tab is selected and then stay mounted while hidden, keeping their state and scroll position. `unmountOnHide` unmounts a panel whenever another tab is selected.
+- **The tab row** scrolls sideways when the tabs don't fit, keeping the selected one in view. `fullWidth` shares the width equally instead. An indicator slides under the selected tab.
+- **Keyboard (web):** only the selected tab is in the Tab order. Arrows move between tabs (skipping disabled ones) and select them; with `activation="manual"` they only move focus, and Enter or Space selects, for panels that are slow to show.
+- **`badge`:** a string or number becomes a small Badge after the label.
+
+### SegmentedControl
+
+```tsx
+<SegmentedControl
+  accessibilityLabel="Period"
+  value={period}
+  onChange={setPeriod}
+  options={[{ label: 'Day', value: 'day' }, { label: 'Week', value: 'week' }, { label: 'Month', value: 'month' }]}
+/>
+```
+
+Two to five mutually exclusive options, with a thumb that slides to the selected one (a radio group for screen readers). Takes `size` (`sm` · `md` · `lg`), `fullWidth` (equal segments), `disabled`, and options with `icon` or `disabled`. On the web, arrows move and select, and only the selected segment is in the Tab order.
+
+### Accordion
+
+```tsx
+<Accordion defaultValue="shipping" collapsible>
+  <Accordion.Item value="shipping" title="Shipping" description="Times and costs">…</Accordion.Item>
+  <Accordion.Item value="returns" title="Returns">…</Accordion.Item>
+</Accordion>
+```
+
+- **`type`:** `single` (default) keeps one item open; `collapsible` lets it close, leaving all closed. `type="multiple"` lets any number open (`value` / `defaultValue` are then arrays).
+- **Headers** are buttons inside headings (`headingLevel`, default 3) with `aria-expanded`; the content is a region labelled by its header.
+- **The height animates**, with CSS on the web and Animated on iOS and Android, and follows content that grows while open. It doesn't animate when the user asks for reduced motion.
+- **Closed content** stays mounted (it keeps its state) but is hidden from screen readers and from Tab.
+
+### ListItem and ListGroup
+
+```tsx
+<ListGroup title="Account" footer="Changes apply to every device.">
+  <ListItem title="Profile" description="Name, photo" leading={<Avatar name="Ada" />} trailing="chevron" onPress={openProfile} />
+  <ListItem title="Notifications" trailing={<Switch accessibilityLabel="Notifications" />} />
+  <ListItem title="Documentation" href="https://…" trailing="chevron" />
+</ListGroup>
+```
+
+- **Content:** `title`, `description` (two lines at most), `leading` (an Avatar, an icon) and `trailing` (`'chevron'`, a value, a Badge, a Switch…). The chevron follows the reading direction.
+- **Pressable** with `onPress`; **a link** with `href`. On the web it is a real `<a>` (`hrefAttrs` sets `target` and `rel`). On iOS and Android a full URL opens with `Linking`, unless `onPress` handles it.
+- **With Expo Router:** `<Link href="/settings" asChild><ListItem title="Settings" /></Link>`. Link passes `onPress` and `href`, and handles the navigation.
+- **With a control in `trailing`** (a Switch), don't make the row pressable: the control stays its own button for screen readers.
+- **`selected`** marks the current item; **`disabled`**; skeleton mode inside `<Skeleton loading>`.
+- **`ListGroup`** draws its items in a rounded panel with lines between them, with an optional `title` (which also names the group) and `footer`.
+
+## Advanced inputs: Slider, OtpInput, Combobox, DatePicker
+
+None of them uses `Animated` or `FlatList` on the web, except Combobox's list, which is a `FlatList` so thousands of options stay fast.
+
+### Slider
+
+```tsx
+<Slider label="Volume" value={volume} onChange={setVolume} showValueLabel formatValue={(v) => `${v}%`} />
+<Slider range label="Price" defaultValue={[20, 80]} step={5} onSlidingComplete={([min, max]) => search(min, max)} />
+```
+
+- **Values:** `min`, `max` and `step` (fractions such as 0.1 add up exactly). Values are `min` plus whole steps, so with 0–10 by 3 the highest is 9.
+- **`onChange`** fires while dragging, once per step. **`onSlidingComplete`** fires once on release and after each key press: save or fetch there.
+- **`range`:** two thumbs, with `[low, high]` values. The thumbs can meet but not cross; a press moves the nearest one. `thumbLabels` names them for screen readers (default "Minimum" and "Maximum").
+- **Dragging** uses pointer events on the web and PanResponder on iOS and Android. A swipe across the track still scrolls the page or the ScrollView. A press on the track moves the thumb there.
+- **Keyboard (web):** arrows (a step), Page Up / Page Down (a tenth), Home and End. Each thumb is a `slider` with `aria-valuetext` from `formatValue`. **iOS and Android:** screen reader users swipe up or down on a thumb.
+- **Also:** `orientation="vertical"` (give it a height), `size` (`sm` to `xl`), `disabled`, right-to-left, FormField and skeleton mode.
+
+### OtpInput
+
+```tsx
+<OtpInput length={6} value={code} onChange={setCode} onComplete={verify} />
+```
+
+One real text field behind the cells. Typing, Backspace, pasting a whole code ("Your code is 482 913" gives 482913), the iOS suggestion from a text message, Android's SMS autofill and the browser's one-time-code autofill all work. Screen readers hear one field. `onComplete` fires once each time the code is complete. Takes `type="text"` (letters and digits, in capitals), `secure` (dots, for a PIN), `invalid`, `disabled` and `size`. The caret blinks, except with reduced motion.
+
+### Combobox
+
+```tsx
+<Combobox label="Country" options={countries} value={country} onChange={setCountry} />
+
+// Server search: filter={false}, and options from your (debounced) request.
+<Combobox label="User" options={results} filter={false} onInputChange={search} loading={isLoading} />
+```
+
+- **A text field with a list** that narrows as you type. The default filter ignores case and accents ("e" finds "É") and puts labels that start with the text first. Pass a function to `filter`, or `filter={false}` when your server filters.
+- **The list is virtualized** (`FlatList`), so thousands of options stay fast.
+- **Keyboard (web):** focus stays in the field. ArrowDown opens the list and arrows move the highlight (`aria-activedescendant`), skipping disabled options. Enter picks. Escape closes the list, then clears the field. Enter does nothing while an input method (Japanese, Chinese) is composing.
+- **iOS and Android:** options are buttons screen readers swipe to. The Return key takes the highlighted option. The list stays above the on-screen keyboard. "Show options" opens the whole list.
+- **Leaving the field:** text that exactly matches an option's label picks that option. Empty text clears the value. Other text goes back to the chosen label, unless `allowCustomValue` keeps it as the value.
+- **Also:** `loading` (a spinner, and `loadingText` while there are no options), `emptyText`, `maxHeight`, a clear button, FormField and skeleton mode. Like Popover, it needs an OverlayHost and throws without one.
+
+### DatePicker
+
+```tsx
+import DateTimePicker from '@react-native-community/datetimepicker'
+import { communityDateTimePicker, DatePicker } from 'dazo-ui'
+
+<DatePicker
+  label="Check-in"
+  value={date}
+  onChange={setDate}
+  minimumDate={new Date()}
+  picker={communityDateTimePicker(DateTimePicker)}
+/>
+```
+
+- **`mode`:** `date` (default), `time` or `datetime`. `onChange` gets a **local** `Date`. A date alone is at local midnight, never `new Date('2026-12-05')`, which is UTC and still December 4th in New York. `null` means cleared (`clearable`).
+- **Web:** the browser's own date or time input in the field's box. It can be typed into, is keyboard accessible, follows the user's language, and opens the browser's calendar when clicked. `picker` isn't needed. A typed date outside `minimumDate` / `maximumDate` moves to the limit when the field is left.
+- **iOS and Android:** pass `picker`. dazo-ui doesn't depend on the package; install `@react-native-community/datetimepicker`. Android opens its system dialogs: the date, then the time for `datetime`. iOS shows the inline calendar (wheels for a time) in a Dialog with Cancel and Done, so it needs an OverlayHost. The field shows the date with `Intl` (`locale`, `formatOptions`). Without `picker`, pressing the field logs a warning that says what to install.
+- **Limits:** for `mode="date"`, `minimumDate` counts by the day, so `new Date()` allows today.
+
+## Expo Router and React Navigation
+
+`dazo-ui/navigation` themes your navigator with dazo-ui: headers, the tab bar and screen backgrounds use its colors and fonts, and switch to dark mode with it. It doesn't depend on React Navigation: the theme is a plain object with React Navigation 7's shape.
+
+```tsx
+import { OverlayHost, ThemeProvider } from 'dazo-ui'
+import { useNavigationTheme } from 'dazo-ui/navigation'
+import { Stack } from 'expo-router'
+import { ThemeProvider as NavigationThemeProvider } from 'expo-router/react-navigation'
+
+function RootNavigator() {
+  return (
+    <NavigationThemeProvider value={useNavigationTheme()}>
+      {/* For overlays opened from headers. */}
+      <OverlayHost>
+        <Stack />
+      </OverlayHost>
+    </NavigationThemeProvider>
+  )
+}
+
+export default function RootLayout() {
+  return (
+    <ThemeProvider>
+      <RootNavigator />
+    </ThemeProvider>
+  )
+}
+```
+
+With React Navigation alone, pass it to `<NavigationContainer theme={useNavigationTheme()}>`. `toNavigationTheme(theme)` does the same conversion outside components.
+
+- **OverlayHosts:** one around the navigator (for menus in headers, which are drawn outside the screens), and one in each screen for what the screen opens. A screen's host ends above the tab bar, so sheets and toasts never sit under it, and its overlays unmount with the screen when you navigate away.
+- **iOS native modals** (`presentation: 'modal'`) are drawn above the whole app, the root host included: give the modal screen its own host.
+- **Android Back** closes the open overlay first; the next Back goes back a screen.
+- **Fonts:** keep the splash screen up until your fonts load, so tab indicators and popovers aren't measured with the fallback font.
+
+The docs site's guide (*Expo Router and React Navigation*) covers every case, and [`apps/router-example`](apps/router-example) runs each of them.
+
 ## Toasts
 
 Toasts live **inside a `<Toaster>`**. A Toaster shows toasts above its own content, and **its toasts go away with it**:
@@ -700,8 +872,10 @@ Every component takes a `ref`, which React 19 passes as a normal prop:
 
 | Component | `ref.current` is |
 |---|---|
-| Input, Textarea | the `TextInput`, so you can `focus()` it |
+| Input, Textarea, OtpInput, Combobox | the `TextInput`, so you can `focus()` it |
 | Button, Checkbox, Switch, Select, FileInput | the pressable control |
+| DatePicker | the pressable field on iOS and Android, the `<input>` on the web |
+| Slider | the outer `View` |
 | Container | the `View`, or the `ScrollView` when `scrollable` |
 | Text | the `Text` |
 | RadioGroup, Table, Avatar, Badge, Alert, Divider, Progress, Spinner | the outer `View` |

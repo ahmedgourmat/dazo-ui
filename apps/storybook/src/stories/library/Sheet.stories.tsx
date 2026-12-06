@@ -47,3 +47,35 @@ export const SnapPoints: Story = {
   args: { snapPoints: [0.4, 0.85] },
   render: Playground.render,
 }
+
+// One button per side. Left and right sheets take `size` (their width).
+export const Sides: Story = {
+  render: (args) => {
+    const [side, setSide] = useState<'bottom' | 'top' | 'left' | 'right' | null>(null)
+    return (
+      <OverlayHost style={{ height: 560 }}>
+        <Container flexDirection='row' flexWrap='wrap' gap='sm' padding='lg'>
+          {(['bottom', 'top', 'left', 'right'] as const).map((item) => (
+            <Button key={item} label={item} variant='outline' onPress={() => setSide(item)} />
+          ))}
+        </Container>
+        <Sheet
+          {...args}
+          open={side !== null}
+          onOpenChange={(open) => !open && setSide(null)}
+          side={side ?? 'bottom'}
+          title={`From the ${side ?? 'bottom'}`}
+          description='Escape, Back or a press on the backdrop closes it.'
+        >
+          <Button label='Close' fullWidth onPress={() => setSide(null)} />
+        </Sheet>
+      </OverlayHost>
+    )
+  },
+}
+
+// Backdrop and dragging don't close it; Escape and Back still do.
+export const NotDismissible: Story = {
+  args: { dismissible: false, title: 'Finish your review', description: 'Save or discard to close.' },
+  render: Playground.render,
+}
