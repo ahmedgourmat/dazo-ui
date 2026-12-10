@@ -1,7 +1,7 @@
 import { act, fireEvent, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { accessibilityProblems, renderWithTheme } from '../../test/utils'
+import { accessibilityProblems, isWeb, renderWithTheme } from '../../test/utils'
 import { FormField } from '../FormField'
 import { OverlayHost } from '../Overlay'
 import { Skeleton } from '../Skeleton'
@@ -298,7 +298,8 @@ describe('Combobox', () => {
 
     const field = screen.getByRole('combobox', { name: 'Destination' })
     expect(field.getAttribute('aria-invalid')).toBe('true')
-    expect(document.getElementById(field.getAttribute('aria-describedby') ?? '')?.textContent).toBe('Pick a country')
+    // iOS and Android read the error as the accessibility hint instead.
+    if (isWeb) expect(document.getElementById(field.getAttribute('aria-describedby') ?? '')?.textContent).toBe('Pick a country')
   })
 
   it('throws without an OverlayHost, like Popover', () => {

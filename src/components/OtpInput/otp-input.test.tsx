@@ -1,7 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { accessibilityProblems, renderWithTheme } from '../../test/utils'
+import { accessibilityProblems, isWeb, renderWithTheme } from '../../test/utils'
 import { FormField } from '../FormField'
 import { Skeleton } from '../Skeleton'
 import { OtpInput } from './index'
@@ -128,7 +128,8 @@ describe('OtpInput', () => {
 
     const input = field('Code from the text message')
     expect(input.getAttribute('aria-invalid')).toBe('true')
-    expect(document.getElementById(input.getAttribute('aria-describedby') ?? '')?.textContent).toBe('That code has expired')
+    // iOS and Android read the error as the accessibility hint instead.
+    if (isWeb) expect(document.getElementById(input.getAttribute('aria-describedby') ?? '')?.textContent).toBe('That code has expired')
   })
 
   it('has no accessibility problems', async () => {

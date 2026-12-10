@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { finishModalAnimations, isDisabled, renderWithTheme } from '../../test/utils'
+import { finishModalAnimations, isDisabled, isWeb, renderWithTheme } from '../../test/utils'
 import { OverlayHost } from '../Overlay'
 import { Select } from './index'
 
@@ -121,7 +121,8 @@ describe('Select', () => {
       expect(radios.map(isDisabled)).toEqual([false, false, true])
     })
 
-    it('picks an option with the Space key', () => {
+    // Web only: iOS and Android have no Space key; screen readers pick the option.
+    it.runIf(isWeb)('picks an option with the Space key', () => {
       const onChange = vi.fn()
       renderWithTheme(<Select label='Plan' options={options} onChange={onChange} />)
       open('Select an option')

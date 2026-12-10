@@ -1,7 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { lightTheme } from '../../styles/theme'
-import { hexToRgb, isDisabled, renderWithTheme } from '../../test/utils'
+import { hexToRgb, isDisabled, isWeb, renderWithTheme } from '../../test/utils'
 import { Switch } from './index'
 
 const toggle = (name: string) => screen.getByRole('switch', { name })
@@ -45,7 +45,8 @@ describe('Switch', () => {
     expect(toggle('Wi-Fi').getAttribute('aria-checked')).toBe('true')
   })
 
-  it('toggles with the Space key', () => {
+  // Web only: iOS and Android have no Space key; screen readers activate the switch.
+  it.runIf(isWeb)('toggles with the Space key', () => {
     const onChange = vi.fn()
     renderWithTheme(<Switch label='Bluetooth' onChange={onChange} />)
 
