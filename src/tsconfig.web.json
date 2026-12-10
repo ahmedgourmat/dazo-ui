@@ -1,0 +1,21 @@
+{
+  // Typechecks what the web build compiles: *.web.ts(x) first, then shared files,
+  // with the DOM types. .native files are left out (docs/platform-split).
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "moduleSuffixes": [".web", ""],
+    "noEmit": true
+  },
+  "exclude": [
+    "node_modules",
+    "dist",
+    "rolldown.config.ts",
+    "vitest.config.ts",
+    "test",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*.native.ts",
+    "**/*.native.tsx"
+  ]
+}

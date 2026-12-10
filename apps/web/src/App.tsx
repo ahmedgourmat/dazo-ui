@@ -2,17 +2,23 @@ import { useState } from 'react'
 import { ThemeProvider } from 'dazo-ui'
 import TestingButtons from './TestingButtons'
 
+// Outside the component: the same object on every render. (ThemeProvider
+// compares the content anyway since 2.4.1, but there is no need to rebuild
+// the object each time.) Open Sans is loaded by global.css.
+const openSans = {
+  fontFamily: {
+    regular: 'Open Sans',
+    medium: 'Open Sans',
+    semibold: 'Open Sans',
+    bold: 'Open Sans',
+  },
+}
+
 function ThemeWrappedApp() {
   const [colorScheme, setColorScheme] = useState<'light' | 'dark'>('light')
 
   return (
-    <ThemeProvider colorScheme={colorScheme} theme={{
-      fontFamily: {
-        regular: 'Open Sans',
-        medium: 'Open Sans',
-        bold: 'Open Sans',
-      }
-    }}>
+    <ThemeProvider colorScheme={colorScheme} theme={openSans}>
       <div className="App" style={{ 
         backgroundColor: colorScheme === 'dark' ? '#0F0F0F' : '#FFFFFF',
         minHeight: '100vh',

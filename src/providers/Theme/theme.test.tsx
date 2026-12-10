@@ -1,6 +1,6 @@
 import { render, renderHook, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { darkTheme, lightTheme } from '../../styles/theme'
 import { setSystemColorScheme } from '../../test/utils'
 import { ThemeProvider } from './Theme.provider'
@@ -16,6 +16,35 @@ const themeFrom = (props: ProviderProps) =>
 const ShowMode = () => <span>{useTheme().mode}</span>
 
 describe('ThemeProvider', () => {
+  // #43: an inline `theme={{ … }}` is a new object on every render.
+  it('keeps the same theme object when an inline theme re-renders with the same content', () => {
+    const onTheme = vi.fn()
+    const Probe = ({ report }: { report: (theme: unknown) => void }) => {
+      report(useTheme())
+      return null
+    }
+    // New `theme` and `accent` objects on every render, as written inline in an app.
+    const App = ({ font }: { font: string }) => (
+      <ThemeProvider theme={{ fontFamily: { regular: font } }} accent={{ 50: '#eef', 200: '#ccf', 400: '#88f', 600: '#44f', 700: '#22c' }}>
+        <Probe report={onTheme} />
+      </ThemeProvider>
+    )
+    const { rerender } = render(<App font='Inter' />)
+    rerender(<App font='Inter' />)
+    rerender(<App font='Inter' />)
+
+    const seen = onTheme.mock.calls.map(([theme]) => theme as { fontFamily: { regular: string } })
+    expect(seen.length).toBeGreaterThanOrEqual(3)
+    expect(new Set(seen).size).toBe(1)
+    expect(seen[0].fontFamily.regular).toBe('Inter')
+
+    // Different content: a new theme.
+    rerender(<App font='Poppins' />)
+    const last = onTheme.mock.calls.at(-1)?.[0] as { fontFamily: { regular: string } }
+    expect(last).not.toBe(seen[0])
+    expect(last.fontFamily.regular).toBe('Poppins')
+  })
+
   it('falls back to the light theme when there is no provider', () => {
     expect(renderHook(() => useTheme()).result.current).toBe(lightTheme)
   })

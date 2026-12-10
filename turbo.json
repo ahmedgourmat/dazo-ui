@@ -32,6 +32,9 @@
     "check:package": {
       "dependsOn": ["build"]
     },
+    "check:platform": {
+      "dependsOn": ["build"]
+    },
     "size": {
       "dependsOn": ["build"]
     },

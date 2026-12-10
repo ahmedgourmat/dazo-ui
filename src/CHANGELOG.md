@@ -6,6 +6,18 @@ All notable changes to dazo-ui are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Web apps no longer download React Native's `Animated` (about 31 kB, minified and brotli) through
+  `Skeleton`, `Switch` or `Progress`, or any component with a skeleton placeholder. On the web they
+  animate with CSS, as before; iOS and Android still use `Animated`. For a web app using Skeleton,
+  Switch and Progress, the bundle with react-native-web goes from 61 kB to 30 kB. `check:package`
+  now fails if `Animated` comes back into the web build
+  ([#105](https://github.com/ahmedgourmat/dazo-ui/issues/105)).
+- `ThemeProvider` compares `theme` and a custom `accent` by content, so an inline
+  `theme={{ … }}` (a new object on every render) no longer rebuilds the theme and re-renders the
+  whole app each time ([#43](https://github.com/ahmedgourmat/dazo-ui/issues/43)).
+
 ## [2.4.0] - 2026-12-06
 
 ### Added

@@ -1,4 +1,22 @@
-[
+// Size budgets (minified, brotli). The dazo-ui entries measure the library's own
+// code: size-limit leaves its peer dependencies (react, react-native, …) out.
+//
+// The "app" entries measure what a web app really ships: React, react-dom and,
+// until the platform split is done, react-native-web (docs/platform-split/BASELINE.md).
+// They bundle the tiny apps in scripts/size-apps like a web app's bundler would:
+// react-native aliased to react-native-web, production React, peers included.
+const webApp = (config) => ({
+  ...config,
+  external: undefined,
+  platform: 'browser',
+  resolve: { ...config.resolve, alias: { 'react-native': 'react-native-web' } },
+  transform: { ...config.transform, define: { 'process.env.NODE_ENV': '"production"' } },
+})
+
+export default [
+  { "name": "app: react + react-dom only", "path": "scripts/size-apps/react-only.js", "modifyRolldownConfig": webApp, "limit": "51 kB" },
+  { "name": "app: ThemeProvider + Button", "path": "scripts/size-apps/theme-button.js", "modifyRolldownConfig": webApp, "limit": "78 kB" },
+  { "name": "app: ThemeProvider + whole library", "path": "scripts/size-apps/whole-library.js", "modifyRolldownConfig": webApp, "limit": "122 kB" },
   { "name": "web: whole library", "path": "dist/web/index.js", "import": "*", "limit": "29.35 kB" },
   { "name": "web: Button only", "path": "dist/web/index.js", "import": "{ Button }", "limit": "3.85 kB" },
   { "name": "web: Avatar only", "path": "dist/web/index.js", "import": "{ Avatar }", "limit": "3.35 kB" },

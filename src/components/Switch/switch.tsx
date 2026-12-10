@@ -1,16 +1,17 @@
-import { useEffect, useState, type JSX } from 'react'
-import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import type { JSX } from 'react'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { splitCommonProps, useCommonStyles } from '../../hooks/common.hooks'
 import { useControllableState } from '../../hooks/controllable'
 import { isFocusVisible, useFocusVisibleTracking } from '../../hooks/focusVisible'
 import { spaceKeyActivates } from '../../hooks/keyboard'
 import { useReducedMotion } from '../../hooks/motion'
 import { useTheme } from '../../providers'
-import { DISABLED_OPACITY, cssTransition, focusRing, type InteractionState } from '../../styles/interaction'
+import { DISABLED_OPACITY, focusRing, type InteractionState } from '../../styles/interaction'
 import type { SwitchProps } from './switch.type'
 import { formFieldProps, useFormField } from '../FormField/form-field.context'
 import { HIDDEN_TEXT, SkeletonBox } from '../Skeleton/skeleton-box'
 import { withSkeleton } from '../Skeleton/with-skeleton'
+import { SwitchThumb } from './switch-thumb'
 
 const SIZES = {
   sm: { width: 32, height: 18, thumb: 14 },
@@ -48,25 +49,8 @@ const SwitchBase = ({
   const inset = (track.height - track.thumb) / 2
   const travel = track.width - track.thumb - 2 * inset
 
-  // The thumb slides; with reduced motion it jumps. iOS and Android animate
-  // it with Animated. The web uses a CSS transition instead: react-native-web's
-  // Animated needs a `global` that Vite and other bundlers don't define.
-  const [position] = useState(() => new Animated.Value(on ? 1 : 0))
-  useEffect(() => {
-    if (Platform.OS === 'web') return
-    if (reduceMotion) {
-      position.setValue(on ? 1 : 0)
-      return
-    }
-    const [x1, y1, x2, y2] = motion.easing.standard
-    Animated.timing(position, {
-      toValue: on ? 1 : 0,
-      duration: motion.duration.fast,
-      easing: Easing.bezier(x1, y1, x2, y2),
-      useNativeDriver: true,
-    }).start()
-  }, [on, reduceMotion, position, motion])
-
+  // The thumb slides (Animated on iOS and Android, CSS on the web); with
+  // reduced motion it jumps.
   const thumbStyle = {
     width: track.thumb,
     height: track.thumb,
@@ -134,19 +118,14 @@ const SwitchBase = ({
                 opacity: hovered && !disabled ? 0.9 : 1,
               }}
             >
-              {Platform.OS === 'web' ? (
-                <View
-                  style={[
-                    thumbStyle,
-                    { transform: [{ translateX: on ? travel : 0 }] },
-                    !reduceMotion && cssTransition('transform', motion.duration.fast, motion.easing.standard),
-                  ]}
-                />
-              ) : (
-                <Animated.View
-                  style={[thumbStyle, { transform: [{ translateX: position.interpolate({ inputRange: [0, 1], outputRange: [0, travel] }) }] }]}
-                />
-              )}
+              <SwitchThumb
+                on={on}
+                travel={travel}
+                style={thumbStyle}
+                reduceMotion={reduceMotion}
+                duration={motion.duration.fast}
+                easing={motion.easing.standard}
+              />
             </View>
         )
         // In reading order, so screen readers and the layout agree.

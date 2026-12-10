@@ -4,7 +4,8 @@ import { useCommonStyles } from '../../hooks/common.hooks'
 import { useReducedMotion } from '../../hooks/motion'
 import { useTheme } from '../../providers'
 import { SkeletonBox } from './skeleton-box'
-import { SkeletonContext, usePulse } from './skeleton.context'
+import { usePulse } from './pulse'
+import { SkeletonContext } from './skeleton.context'
 import type { SkeletonProps } from './skeleton.type'
 
 /**

@@ -1,4 +1,7 @@
+import { Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold, useFonts } from '@expo-google-fonts/poppins'
 import { Container, OverlayHost, ThemeProvider, Toaster } from 'dazo-ui'
+import * as SplashScreen from 'expo-splash-screen'
+import { useEffect } from 'react'
 import { BuildingBlocksSection } from './showcase/sections/BuildingBlocksSection'
 import { ButtonsSection } from './showcase/sections/ButtonsSection'
 import { FeedbackSection } from './showcase/sections/FeedbackSection'
@@ -12,15 +15,32 @@ import { HeroSection } from './showcase/sections/HeroSection'
 import { TableSection } from './showcase/sections/TableSection'
 import { TextContainerSection } from './showcase/sections/TextContainerSection'
 
-export default function App(): React.JSX.Element {
+// Keep the splash screen up until the fonts load, so nothing is drawn (or
+// measured: tab indicators, popovers) with the system font first.
+void SplashScreen.preventAutoHideAsync()
+
+// Outside the component: the same object on every render.
+const poppins = {
+  fontFamily: {
+    regular: 'Poppins_400Regular',
+    medium: 'Poppins_500Medium',
+    semibold: 'Poppins_600SemiBold',
+    bold: 'Poppins_700Bold',
+  },
+}
+
+export default function App(): React.JSX.Element | null {
+  const [loaded, error] = useFonts({ Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold })
+
+  useEffect(() => {
+    if (loaded || error) void SplashScreen.hideAsync()
+  }, [loaded, error])
+
+  if (!loaded && !error) return null
+
   return (
-    <ThemeProvider colorScheme='dark' theme={{
-      fontFamily: {
-        regular: 'Open Sans',
-        medium: 'Open Sans',
-        bold: 'Open Sans',
-      }
-    }}>
+    // If the fonts failed to load, the system font is used instead.
+    <ThemeProvider colorScheme='dark' theme={error ? undefined : poppins}>
       <Toaster>
       <OverlayHost>
       <Container
