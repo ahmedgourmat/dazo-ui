@@ -5,6 +5,11 @@
 // until the platform split is done, react-native-web (docs/platform-split/BASELINE.md).
 // They bundle the tiny apps in scripts/size-apps like a web app's bundler would:
 // react-native aliased to react-native-web, production React, peers included.
+//
+// While the split is under way the web build carries both styling systems: the
+// CSS variables from ThemeProvider and react-native-web for the components not
+// moved yet. Phase 1 raised four web budgets by 0.05-0.55 kB for that; Phase 6
+// sets every budget to the new measured sizes.
 const webApp = (config) => ({
   ...config,
   external: undefined,
@@ -15,9 +20,9 @@ const webApp = (config) => ({
 
 export default [
   { "name": "app: react + react-dom only", "path": "scripts/size-apps/react-only.js", "modifyRolldownConfig": webApp, "limit": "51 kB" },
-  { "name": "app: ThemeProvider + Button", "path": "scripts/size-apps/theme-button.js", "modifyRolldownConfig": webApp, "limit": "78 kB" },
-  { "name": "app: ThemeProvider + whole library", "path": "scripts/size-apps/whole-library.js", "modifyRolldownConfig": webApp, "limit": "122 kB" },
-  { "name": "web: whole library", "path": "dist/web/index.js", "import": "*", "limit": "29.35 kB" },
+  { "name": "app: ThemeProvider + Button", "path": "scripts/size-apps/theme-button.js", "modifyRolldownConfig": webApp, "limit": "78.4 kB" },
+  { "name": "app: ThemeProvider + whole library", "path": "scripts/size-apps/whole-library.js", "modifyRolldownConfig": webApp, "limit": "122.5 kB" },
+  { "name": "web: whole library", "path": "dist/web/index.js", "import": "*", "limit": "29.9 kB" },
   { "name": "web: Button only", "path": "dist/web/index.js", "import": "{ Button }", "limit": "3.85 kB" },
   { "name": "web: Avatar only", "path": "dist/web/index.js", "import": "{ Avatar }", "limit": "3.35 kB" },
   { "name": "web: Badge only", "path": "dist/web/index.js", "import": "{ Badge }", "limit": "3.4 kB" },
@@ -33,7 +38,7 @@ export default [
   { "name": "web: OverlayHost + Sheet", "path": "dist/web/index.js", "import": "{ OverlayHost, Sheet }", "limit": "5.05 kB" },
   { "name": "web: Toaster", "path": "dist/web/index.js", "import": "{ Toaster, useToast }", "limit": "5.7 kB" },
   { "name": "web: OverlayHost + Popover", "path": "dist/web/index.js", "import": "{ OverlayHost, Popover }", "limit": "4.95 kB" },
-  { "name": "web: OverlayHost + Menu", "path": "dist/web/index.js", "import": "{ OverlayHost, Menu }", "limit": "6.15 kB" },
+  { "name": "web: OverlayHost + Menu", "path": "dist/web/index.js", "import": "{ OverlayHost, Menu }", "limit": "6.25 kB" },
   { "name": "web: OverlayHost + Tooltip", "path": "dist/web/index.js", "import": "{ OverlayHost, Tooltip }", "limit": "5.45 kB" },
   { "name": "web: Select", "path": "dist/web/index.js", "import": "{ Select }", "limit": "7.8 kB" },
   { "name": "web: Tabs", "path": "dist/web/index.js", "import": "{ Tabs }", "limit": "5.8 kB" },
