@@ -17,7 +17,8 @@ const project = (name: 'web' | 'native'): ViteUserConfig => ({
     environment: 'jsdom',
     setupFiles: ['./test/setup.ts'],
     include: ['**/*.test.{ts,tsx}'],
-    exclude: ['node_modules/**', 'dist/**'],
+    // foo.web.test.tsx tests a file only the web build has (and .native the other way).
+    exclude: ['node_modules/**', 'dist/**', `**/*.${name === 'web' ? 'native' : 'web'}.test.{ts,tsx}`],
     // react-native-web ships ESM without file extensions, so let Vite load it.
     server: { deps: { inline: ['react-native-web'] } },
   },

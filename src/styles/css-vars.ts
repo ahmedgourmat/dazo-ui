@@ -29,8 +29,8 @@ const kebab = (name: string): string => name.replace(/[A-Z]/g, (letter) => `-${l
 const key = (name: string | number): string => kebab(String(name)).replace('.', '-')
 const px = (value: number): string => (value === 0 ? '0' : `${value}px`)
 
-/** The CSS for a theme shadow level: its boxShadow on the web, or one built from the iOS shadow* values. */
-const boxShadow = (shadow: DazoShadowStyle): string => {
+/** A shadow as a CSS box-shadow: its boxShadow on the web, or one built from the iOS shadow* values. */
+export const boxShadow = (shadow: DazoShadowStyle): string => {
   if (shadow.boxShadow) return shadow.boxShadow
   const opacity = shadow.shadowOpacity ?? 0
   if (opacity === 0) return 'none'
