@@ -1,7 +1,7 @@
 import type { JSX } from 'react'
 import { View, type ViewStyle } from 'react-native'
 import { cssTransition } from '../../styles/interaction'
-import type { MotionFrom, MotionProps } from './motion'
+import type { MotionFrom, MotionProps } from './motion.type'
 
 export type { MotionFrom, MotionProps }
 

@@ -1,5 +1,6 @@
 import type { DazoShadowStyle } from './style.types'
-import type { ShadowKey } from './shadow'
+import type { ShadowKey } from './shadow.type'
+export type { ShadowKey }
 
 // Web: CSS box shadows, which react-native-web passes through as they are.
 export const shadows: Record<ShadowKey, DazoShadowStyle> = {

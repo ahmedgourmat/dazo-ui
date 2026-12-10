@@ -1,9 +1,9 @@
 import type { JSX } from 'react'
 import { StyleSheet, View } from 'react-native'
-import type { ProgressBarProps } from './progress-bar'
+import type { ProgressBarProps } from './progress-bar.type'
 import { SWEEP, UNKNOWN_SHARE } from './progress.constants'
 
-export type { ProgressBarProps } from './progress-bar'
+export type { ProgressBarProps } from './progress-bar.type'
 
 /** Web: the filled bar; for unknown progress it sweeps with a CSS animation (no Animated, #105). */
 export const ProgressBar = ({ known, moving, style }: ProgressBarProps): JSX.Element => (

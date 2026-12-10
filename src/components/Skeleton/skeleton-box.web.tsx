@@ -2,12 +2,12 @@ import type { JSX } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useReducedMotion } from '../../hooks/motion'
 import { useTheme } from '../../providers'
-import type { SkeletonBoxProps } from './skeleton-box'
+import type { SkeletonBoxProps } from './skeleton-box.type'
 import { skeletonColor } from './skeleton-color'
 import { PULSE } from './skeleton.context'
 
 export { HIDDEN_TEXT, skeletonColor } from './skeleton-color'
-export type { SkeletonBoxProps } from './skeleton-box'
+export type { SkeletonBoxProps } from './skeleton-box.type'
 
 /**
  * Web: the placeholder shape, pulsing with a CSS animation. No Animated, which

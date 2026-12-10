@@ -1,20 +1,7 @@
 import { useEffect, useRef, useState, type JSX } from 'react'
-import { Animated, Easing, I18nManager, StyleSheet, type StyleProp, type ViewStyle } from 'react-native'
-
-/** The selected item's box, from its onLayout: x from the container's left edge. */
-export type IndicatorLayout = { x: number; width: number }
-
-export type IndicatorProps = {
-  /** Null until the selected item is measured (or when nothing is selected): nothing is drawn. */
-  layout: IndicatorLayout | null
-  /** The container's width, for right-to-left layouts on iOS and Android. */
-  containerWidth: number
-  /** ms; 0 jumps (reduced motion). */
-  duration: number
-  easing: readonly number[]
-  /** Its look and vertical position: height, top or bottom, color, radius. */
-  style?: StyleProp<ViewStyle>
-}
+import { Animated, Easing, I18nManager, StyleSheet } from 'react-native'
+import type { IndicatorLayout, IndicatorProps } from './indicator.type'
+export type { IndicatorLayout, IndicatorProps }
 
 /**
  * iOS and Android: the bar or thumb under the selected tab or segment, slid

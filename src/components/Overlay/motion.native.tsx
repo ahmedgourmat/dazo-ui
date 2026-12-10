@@ -1,27 +1,7 @@
-import { useEffect, useState, type JSX, type ReactNode, type Ref } from 'react'
-import { Animated, Easing, type StyleProp, type View, type ViewProps, type ViewStyle } from 'react-native'
-
-/** Where the element starts (and ends when it leaves): its resting state is opacity 1, no offset, scale 1. */
-export type MotionFrom = {
-  opacity?: number
-  scale?: number
-  /** Pixels on iOS and Android; pixels or a percentage of the element ('100%') on the web. */
-  translateX?: number | string
-  translateY?: number | string
-}
-
-export interface MotionProps extends Omit<ViewProps, 'style'> {
-  ref?: Ref<View>
-  /** Drawn in its resting state when true, in `from` when false. */
-  visible: boolean
-  from: MotionFrom
-  /** ms; 0 jumps without animating (reduced motion). */
-  duration: number
-  /** Cubic bézier points, e.g. theme.motion.easing.standard. */
-  easing: readonly number[]
-  style?: StyleProp<ViewStyle>
-  children?: ReactNode
-}
+import { useEffect, useState, type JSX } from 'react'
+import { Animated, Easing } from 'react-native'
+import type { MotionFrom, MotionProps } from './motion.type'
+export type { MotionFrom, MotionProps }
 
 const pixels = (value: number | string | undefined): number => (typeof value === 'number' ? value : 0)
 

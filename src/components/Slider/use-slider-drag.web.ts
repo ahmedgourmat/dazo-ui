@@ -1,7 +1,7 @@
 import { useEffect, useRef, type RefObject } from 'react'
-import type { SliderDragHandlers, SliderDragOptions } from './use-slider-drag'
+import type { SliderDragHandlers, SliderDragOptions } from './use-slider-drag.type'
 
-export type { SliderDragHandlers, SliderDragOptions } from './use-slider-drag'
+export type { SliderDragHandlers, SliderDragOptions } from './use-slider-drag.type'
 
 // The library is built without DOM types, since it also runs on iOS and Android.
 type Pointer = { clientX: number; clientY: number; button: number; pointerType: string; preventDefault: () => void }

@@ -1,4 +1,4 @@
-import type { RovingFocusOptions } from './roving-focus.web'
+import type { RovingFocusOptions } from './roving-focus.type'
 
 export type { RovingFocusOptions }
 

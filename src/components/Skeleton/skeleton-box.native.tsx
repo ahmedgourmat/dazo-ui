@@ -1,20 +1,14 @@
-import { useContext, type JSX, type ReactNode, type Ref } from 'react'
-import { Animated, type StyleProp, type View, type ViewStyle } from 'react-native'
+import { useContext, type JSX } from 'react'
+import { Animated } from 'react-native'
 import { useReducedMotion } from '../../hooks/motion'
 import { useTheme } from '../../providers'
 import { usePulse } from './pulse'
 import { skeletonColor } from './skeleton-color'
 import { SkeletonContext } from './skeleton.context'
+import type { SkeletonBoxProps } from './skeleton-box.type'
+export type { SkeletonBoxProps }
 
 export { HIDDEN_TEXT, skeletonColor } from './skeleton-color'
-
-export type SkeletonBoxProps = {
-  ref?: Ref<View>
-  style?: StyleProp<ViewStyle>
-  /** Content that only gives the box its size, such as a label in a transparent color. */
-  children?: ReactNode
-  testID?: string
-}
 
 /**
  * The shape every placeholder is drawn with: the component's own layout

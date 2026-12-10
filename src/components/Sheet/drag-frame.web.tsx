@@ -1,6 +1,6 @@
 import type { JSX } from 'react'
 import { View } from 'react-native'
-import type { DragFrameProps } from './drag-frame'
+import type { DragFrameProps } from './drag-frame.type'
 
 export type { DragFrameProps }
 

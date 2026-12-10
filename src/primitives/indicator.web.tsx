@@ -1,9 +1,9 @@
 import type { JSX } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { cssTransition } from '../styles/interaction'
-import type { IndicatorProps } from './indicator'
+import type { IndicatorProps } from './indicator.type'
 
-export type { IndicatorLayout, IndicatorProps } from './indicator'
+export type { IndicatorLayout, IndicatorProps } from './indicator.type'
 
 /**
  * Web: the bar or thumb under the selected tab or segment, moved with a CSS

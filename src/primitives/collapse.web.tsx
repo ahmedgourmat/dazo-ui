@@ -1,8 +1,8 @@
 import { useState, type JSX } from 'react'
 import { StyleSheet, View, type ViewStyle } from 'react-native'
-import type { CollapseProps } from './collapse'
+import type { CollapseProps } from './collapse.type'
 
-export type { CollapseProps } from './collapse'
+export type { CollapseProps } from './collapse.type'
 
 /**
  * Web: content that opens and closes by animating its height with CSS. The

@@ -1,6 +1,6 @@
 import type { DazoShadowStyle } from './style.types'
-
-export type ShadowKey = 'none' | 'sm' | 'md' | 'lg' | 'xl'
+import type { ShadowKey } from './shadow.type'
+export type { ShadowKey }
 
 // iOS and Android. iOS draws the shadow* values; Android draws `elevation`.
 // The web build uses shadow.web.ts. The levels match in how raised they look,

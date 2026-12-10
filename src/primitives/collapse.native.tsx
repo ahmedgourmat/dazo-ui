@@ -1,17 +1,7 @@
-import { useEffect, useState, type JSX, type ReactNode } from 'react'
+import { useEffect, useState, type JSX } from 'react'
 import { Animated, Easing, StyleSheet, View } from 'react-native'
-
-export type CollapseProps = {
-  open: boolean
-  /** ms; 0 jumps (reduced motion). */
-  duration: number
-  easing: readonly number[]
-  /** The id of the content (what the header's aria-controls points to). */
-  nativeID?: string
-  /** Role and label of the content, e.g. a region labelled by its header. */
-  accessibility?: object
-  children: ReactNode
-}
+import type { CollapseProps } from './collapse.type'
+export type { CollapseProps }
 
 /**
  * iOS and Android: content that opens and closes by animating its height with

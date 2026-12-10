@@ -1,11 +1,7 @@
 import { useEffect, useState, type JSX } from 'react'
-import { Animated, type StyleProp, type ViewStyle } from 'react-native'
-
-export type CaretProps = {
-  /** Blink (default), or stay on: with reduced motion. */
-  blink: boolean
-  style?: StyleProp<ViewStyle>
-}
+import { Animated } from 'react-native'
+import type { CaretProps } from './caret.type'
+export type { CaretProps }
 
 /** Half a blink: on, then off. */
 const BLINK = 500

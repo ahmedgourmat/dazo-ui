@@ -1,16 +1,7 @@
 import { useEffect, useState, type JSX } from 'react'
-import { Animated, Easing, type ViewStyle } from 'react-native'
-
-export type SwitchThumbProps = {
-  on: boolean
-  /** How far the thumb moves from off to on, px. */
-  travel: number
-  /** The thumb's size, radius and color. */
-  style: ViewStyle
-  reduceMotion: boolean
-  duration: number
-  easing: readonly [number, number, number, number]
-}
+import { Animated, Easing } from 'react-native'
+import type { SwitchThumbProps } from './switch-thumb.type'
+export type { SwitchThumbProps }
 
 /**
  * iOS and Android: the switch's thumb, slid with Animated on the native

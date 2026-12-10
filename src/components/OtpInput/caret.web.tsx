@@ -1,8 +1,8 @@
 import type { JSX } from 'react'
 import { StyleSheet, View } from 'react-native'
-import type { CaretProps } from './caret'
+import type { CaretProps } from './caret.type'
 
-export type { CaretProps } from './caret'
+export type { CaretProps } from './caret.type'
 
 /** A whole blink: on, then off. */
 const PERIOD = 1000
