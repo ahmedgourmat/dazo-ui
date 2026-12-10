@@ -32,6 +32,15 @@ const baseTheme = (mode: ThemeMode, accent: ThemeAccent): Theme => {
   return theme
 }
 
+/**
+ * `theme` and a custom `accent` compared by what they contain, not by object
+ * identity: `<ThemeProvider theme={{ fontFamily: … }}>` makes a new object on
+ * every render, and comparing identities would rebuild the theme, and so
+ * re-render every component, each time the app renders (#43). Themes are plain
+ * data (strings, numbers, arrays and objects), so JSON describes them exactly.
+ */
+const contentKey = (value: unknown): string => (value === undefined ? '' : JSON.stringify(value))
+
 export const ThemeProvider = ({
   children,
   theme: overrides,
@@ -39,6 +48,8 @@ export const ThemeProvider = ({
   accent = 'neutral',
 }: ThemeProviderProps): JSX.Element => {
   const deviceScheme = useColorScheme()
+  const overridesKey = contentKey(overrides)
+  const accentKey = typeof accent === 'string' ? accent : contentKey(accent)
 
   const resolvedTheme = useMemo(() => {
     // decide which base theme to use
@@ -46,15 +57,17 @@ export const ThemeProvider = ({
       colorScheme === 'dark' ||
       (colorScheme === 'system' && deviceScheme === 'dark')
 
-    const base = baseTheme(isDark ? 'dark' : 'light', accent)
+    // Rebuilt from the keys, so the same content always gives the same theme object.
+    const accentValue = accentKey.startsWith('{') ? (JSON.parse(accentKey) as ThemeAccent) : (accentKey as ThemeAccent)
+    const base = baseTheme(isDark ? 'dark' : 'light', accentValue)
 
     // if consumer passed overrides, deep merge them on top of the base
-    if (!overrides) return base
+    if (!overridesKey) return base
 
     // Every section (colors, spacing, radius, fontSize, …, and any you add)
     // keeps the values you don't override.
-    return mergeTheme(base, overrides)
-  }, [deviceScheme, colorScheme, overrides, accent])
+    return mergeTheme(base, JSON.parse(overridesKey) as DeepPartial<Theme>)
+  }, [deviceScheme, colorScheme, overridesKey, accentKey])
 
   return (
     <ThemeContext.Provider value={resolvedTheme}>

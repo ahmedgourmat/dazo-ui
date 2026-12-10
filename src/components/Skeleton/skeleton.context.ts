@@ -1,5 +1,6 @@
-import { createContext, useContext, useEffect, useState, type Context } from 'react'
-import { Animated } from 'react-native'
+// A type only: the web build must not load Animated (#105).
+import { createContext, useContext, type Context } from 'react'
+import type { Animated } from 'react-native'
 
 export type SkeletonState = {
   /** True inside `<Skeleton loading>`: components draw their placeholder. */
@@ -18,30 +19,3 @@ export const useSkeleton = (): boolean => useContext(SkeletonContext).loading
 
 /** One pulse cycle in ms. */
 export const PULSE = 1600
-
-/**
- * An opacity that pulses between 1 and 0.5 while `enabled`, or null.
- * iOS and Android only: the web pulses with CSS (react-native-web's Animated
- * needs a `global` that Vite and other bundlers don't define).
- */
-export const usePulse = (enabled: boolean): Animated.Value | null => {
-  const [value] = useState(() => new Animated.Value(1))
-
-  useEffect(() => {
-    if (!enabled) return
-    const half = { duration: PULSE / 2, useNativeDriver: true }
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(value, { toValue: 0.5, ...half }),
-        Animated.timing(value, { toValue: 1, ...half }),
-      ]),
-    )
-    loop.start()
-    return () => {
-      loop.stop()
-      value.setValue(1)
-    }
-  }, [enabled, value])
-
-  return enabled ? value : null
-}

@@ -9,7 +9,8 @@ coverage
 *.tsbuildinfo
 build
 .turbo
-docs
+docs/*
+!docs/platform-split/
 # A separate repo (ahmedgourmat/cross-platform-lib-compiler) kept next to this one locally
 cross-platform-lib-compiler/
 

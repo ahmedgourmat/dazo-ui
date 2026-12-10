@@ -786,6 +786,8 @@ function SaveButton() {
 | `accent` | `"neutral"` | Color of primary actions, selected states and focus rings. Surfaces and text stay neutral. Your own shades: `{ 50, 200, 400, 600, 700 }`; light mode uses 700 (600 for the ring), dark mode uses 400. |
 | `theme` | | Overrides any part of the theme. Values you don't override are kept. |
 
+`theme` and a custom `accent` can be written inline: ThemeProvider compares them by content, so a new object with the same values on each render doesn't re-render your app.
+
 Read the current theme with `useTheme()`:
 
 ```tsx

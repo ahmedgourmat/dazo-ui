@@ -143,7 +143,7 @@ Every component, new or changed, meets all of the following. Issues for new comp
 ### 6. Performance and size
 - **Styles:** static styles in `StyleSheet.create`, and theme-dependent styles in `useMemo` keyed on the theme.
 - **Long lists** use `FlatList` / virtualization, never one element per row of data.
-- **Size budget:** add a `"<Component> only"` entry to `src/.size-limit.json` for web and native. Raising the whole-library limit is a deliberate decision, made in the pull request.
+- **Size budget:** add a `"<Component> only"` entry to `src/.size-limit.js` for web and native. Raising the whole-library limit is a deliberate decision, made in the pull request.
 
 ### 7. Tests
 - **Behavior:** `<name>.test.tsx` in the component folder covers rendering, every prop, controlled and uncontrolled use, keyboard and the callbacks. Tests run in both the `web` and `native` projects.

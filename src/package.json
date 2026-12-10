@@ -1,6 +1,6 @@
 {
   "name": "dazo-ui",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "description": "Minimal, theme-aware UI components for React Native and the web, from one API.",
   "license": "MIT",
   "author": "ahmedgourmat (https://github.com/ahmedgourmat)",
@@ -158,11 +158,14 @@
     "build": "pnpm clean && rolldown -c && node scripts/emit-cjs-types.js",
     "prepack": "node scripts/copy-root-docs.js",
     "dev": "rolldown -c --watch",
-    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json && pnpm typecheck:native && tsc --noEmit -p tsconfig.test.json",
+    "typecheck:web": "tsc -p tsconfig.web.json",
+    "typecheck:native": "tsc -p tsconfig.native.json",
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check:package": "publint --strict && attw --pack .",
+    "check:package": "publint --strict && attw --pack . && node scripts/check-web-imports.js",
+    "check:platform": "node scripts/check-platform-builds.js --report",
     "size": "size-limit"
   },
   "peerDependencies": {

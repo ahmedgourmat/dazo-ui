@@ -42,8 +42,9 @@ jobs:
       #            and apps/native-tests: the native build rendered by React Native itself (Jest)
       # build:     library (Rolldown) + web and storybook apps (Vite)
       # check:package: publint + arethetypeswrong on the packed library
-      # size:      size-limit budgets in src/.size-limit.json
-      - run: pnpm turbo run typecheck lint test build check:package size
+      # check:platform: dist/web loads no React Native, platform pairs are complete (docs/platform-split)
+      # size:      size-limit budgets in src/.size-limit.js
+      - run: pnpm turbo run typecheck lint test build check:package check:platform size
 
   mobile-bundle:
     name: Bundle mobile apps with Metro (Android)
