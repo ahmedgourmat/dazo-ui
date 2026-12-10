@@ -10,8 +10,9 @@ One row per library source file in `src/` (tests, `src/test`, `src/scripts` and 
 | Shared-types-only | Shared, and only needs its `react-native` *type* imports replaced by the Dazo types (`styles/style.types.ts`). No split. |
 | Split | Becomes (or is half of) a `.web` / `.native` pair with no base file. Logic both halves need moves to a shared `<name>.logic.ts`. |
 | Rename-base-to-native | The base file of an existing pair: `git mv foo.ts foo.native.ts`, no other change. |
+| Native-only | A helper only the native half uses: `git mv foo.ts foo.native.ts` when its component splits, no `.web` twin. Only `.native` files may import it; `check-platform-builds.js` fails if a shared file does. |
 
-**Counts:** 187 files. 65 Shared, 42 Shared-types-only, 59 Split (21 of them `.web` files that already exist), 21 Rename-base-to-native.
+**Counts:** 187 files. 65 Shared, 38 Shared-types-only, 59 Split (21 of them `.web` files that already exist), 21 Rename-base-to-native, 4 Native-only.
 
 **`react-native` today:** 67 files import values from it, 45 more import only types. 10 of the 21 `.web` files still import it. There are 35 platform checks (34 `Platform.OS`, 1 `Platform.select`) in 22 files; after the split they may only appear in `.native` files.
 
@@ -32,11 +33,11 @@ One row per library source file in `src/` (tests, `src/test`, `src/scripts` and 
 | `components/Badge/badge.tsx` | Shared | Split | 2 | Renders `Text`, `View`; uses `StyleSheet`. |
 | `components/Badge/badge.type.ts` | Shared | Shared-types-only | 1 | Replace `StyleProp`, `TextStyle`, `View` with `DazoStyleProp`, `DazoTextStyle`, `HostHandle`. |
 | `components/Badge/index.tsx` | Shared | Shared | — | Re-exports only. |
-| `components/Button/button.hooks.ts` | Shared | Shared-types-only | 1 | Replace `Insets`, `TextStyle`, `ViewStyle` with a shared insets type, `DazoTextStyle`, `DazoViewStyle`. |
+| `components/Button/button.hooks.ts` | Shared | Native-only | 2 | Builds React Native style objects (hovered, pressed, focused, `hitSlop`); the web Button uses CSS instead. |
 | `components/Button/button.tsx` | Shared | Split | 2 | Renders `Pressable`, `Text`, `ActivityIndicator`, `View`; uses `StyleSheet`. |
 | `components/Button/button.type.ts` | Shared | Shared-types-only | 1 | Replace `StyleProp`, `TextStyle`, `ViewStyle`, `View` with `DazoStyleProp`, `DazoTextStyle`, `DazoViewStyle`, `HostHandle`. |
 | `components/Button/index.tsx` | Shared | Shared | — | Re-exports only. |
-| `components/Checkbox/checkbox.hooks.ts` | Shared | Shared-types-only | 1 | Replace `TextStyle`, `ViewStyle` with `DazoTextStyle`, `DazoViewStyle`. |
+| `components/Checkbox/checkbox.hooks.ts` | Shared | Native-only | 3 | Builds React Native style objects; the web Checkbox uses CSS instead. |
 | `components/Checkbox/checkbox.tsx` | Shared | Split | 3 | Renders `Pressable`, `View`, `Text`; uses `StyleSheet`. |
 | `components/Checkbox/checkbox.type.ts` | Shared | Shared-types-only | 1 | Replace `StyleProp`, `TextStyle`, `ViewStyle`, `View` with `DazoStyleProp`, `DazoTextStyle`, `DazoViewStyle`, `HostHandle`. |
 | `components/Checkbox/index.tsx` | Shared | Shared | — | Re-exports only. |
@@ -67,7 +68,7 @@ One row per library source file in `src/` (tests, `src/test`, `src/scripts` and 
 | `components/FormField/form-field.type.ts` | Shared | Shared-types-only | 1 | Replace `StyleProp`, `TextStyle`, `View` with `DazoStyleProp`, `DazoTextStyle`, `HostHandle`. |
 | `components/FormField/index.tsx` | Shared | Shared | — | Re-exports only. |
 | `components/Input/index.tsx` | Shared | Shared | — | Re-exports only. |
-| `components/Input/input.hooks.ts` | Shared | Shared-types-only | 1 | Replace `TextStyle`, `ViewStyle` with `DazoTextStyle`, `DazoViewStyle`. |
+| `components/Input/input.hooks.ts` | Shared | Native-only | 3 | Builds React Native style objects; the web Input uses CSS instead. |
 | `components/Input/input.tsx` | Shared | Split | 3 | Renders `TextInput`, `View`; uses `StyleSheet`. |
 | `components/Input/input.type.ts` | Shared | Shared-types-only | 1 | Replace `StyleProp`, `TextInputProps`, `TextStyle`, `ViewStyle`, `TextInput` with `DazoStyleProp`, (review `TextInputProps`), `DazoTextStyle`, `DazoViewStyle`, `HostHandle`. |
 | `components/ListItem/index.tsx` | Shared | Shared | — | Re-exports only. |
@@ -159,7 +160,7 @@ One row per library source file in `src/` (tests, `src/test`, `src/scripts` and 
 | `components/Tabs/tabs.tsx` | Shared | Split | 3 | Renders `Pressable`, `ScrollView`, `Text`, `View`; uses `Platform`, `StyleSheet`; 2 `Platform.OS` checks. |
 | `components/Tabs/tabs.type.ts` | Shared | Shared-types-only | 1 | Replace `StyleProp`, `View`, `ViewStyle` with `DazoStyleProp`, `HostHandle`, `DazoViewStyle`. |
 | `components/Text/index.tsx` | Shared | Split | 2 | Renders `RNText`; uses `StyleSheet`. |
-| `components/Text/text.hooks.ts` | Shared | Shared-types-only | 1 | Replace `TextStyle` with `DazoTextStyle`. |
+| `components/Text/text.hooks.ts` | Shared | Native-only | 2 | Builds React Native text styles; the web Text uses CSS classes instead. |
 | `components/Text/text.type.ts` | Shared | Shared-types-only | 1 | Replace `StyleProp`, `TextStyle`, `Text` with `DazoStyleProp`, `DazoTextStyle`, `HostHandle`. |
 | `components/Textarea/index.tsx` | Shared | Shared | — | Re-exports only. |
 | `components/Textarea/textarea.tsx` | Shared | Split | 3 | Renders `Text`, `TextInput`, `View`; uses `StyleSheet`. |
