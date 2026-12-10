@@ -1,10 +1,10 @@
 import type { ReactElement, Ref } from 'react'
-import type { StyleProp, View, ViewStyle } from 'react-native'
 import type { Placement } from '../Popover/position'
+import type { DazoStyleProp, DazoViewStyle, HostHandle } from '../../styles/style.types'
 
 export interface TooltipProps {
   /** The tooltip's bubble (while it shows). */
-  ref?: Ref<View>
+  ref?: Ref<HostHandle>
   testID?: string
   /** The element it describes, usually an icon button. It must pass `ref`, `onLongPress`, `aria-describedby` and `accessibilityHint` to its pressable, as dazo-ui's Button does. */
   children: ReactElement
@@ -20,5 +20,5 @@ export interface TooltipProps {
   onOpenChange?: (open: boolean) => void
   /** Never show it (the trigger keeps working). */
   disabled?: boolean
-  style?: StyleProp<ViewStyle>
+  style?: DazoStyleProp<DazoViewStyle>
 }

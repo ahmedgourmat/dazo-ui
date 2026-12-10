@@ -1,8 +1,8 @@
 import type { ReactNode, Ref } from 'react'
-import type { StyleProp, View, ViewStyle } from 'react-native'
+import type { DazoStyleProp, DazoViewStyle, HostHandle } from '../../styles/style.types'
 
 export interface ListItemProps {
-  ref?: Ref<View>
+  ref?: Ref<HostHandle>
   testID?: string
   title: string
   /** A secondary line under the title (two lines at most). */
@@ -27,7 +27,7 @@ export interface ListItemProps {
   selected?: boolean
   /** Replaces the name read by screen readers (title and description by default). */
   accessibilityLabel?: string
-  style?: StyleProp<ViewStyle>
+  style?: DazoStyleProp<DazoViewStyle>
 }
 
 export interface ListGroupProps {
@@ -38,5 +38,5 @@ export interface ListGroupProps {
   footer?: string
   /** ListItem elements; lines are drawn between them. */
   children: ReactNode
-  style?: StyleProp<ViewStyle>
+  style?: DazoStyleProp<DazoViewStyle>
 }

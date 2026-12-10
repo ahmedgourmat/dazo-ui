@@ -1,11 +1,11 @@
 import type { ReactNode, Ref } from 'react'
-import type { StyleProp, TextStyle, View } from 'react-native'
 import type { CommonProps } from '../../styles/commonStyling.type'
 import type { Tone } from '../../styles/color'
+import type { DazoStyleProp, DazoTextStyle, HostHandle } from '../../styles/style.types'
 
 export interface AlertProps extends Omit<CommonProps, 'children' | 'scrollable'> {
   /** The alert's View. */
-  ref?: Ref<View>
+  ref?: Ref<HostHandle>
   testID?: string
   /** What happened, in a few words. */
   title: string
@@ -21,6 +21,6 @@ export interface AlertProps extends Omit<CommonProps, 'children' | 'scrollable'>
   onDismiss?: () => void
   /** Replaces the tone's icon; pass null to show none. */
   icon?: ReactNode | null
-  titleStyle?: StyleProp<TextStyle>
-  descriptionStyle?: StyleProp<TextStyle>
+  titleStyle?: DazoStyleProp<DazoTextStyle>
+  descriptionStyle?: DazoStyleProp<DazoTextStyle>
 }

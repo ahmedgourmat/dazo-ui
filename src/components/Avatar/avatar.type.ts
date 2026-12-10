@@ -1,10 +1,10 @@
 import type { Ref } from 'react'
-import type { StyleProp, TextStyle, View } from 'react-native'
 import type { CommonProps } from '../../styles/commonStyling.type'
+import type { DazoStyleProp, DazoTextStyle, HostHandle } from '../../styles/style.types'
 
 export interface AvatarProps extends Omit<CommonProps, 'children' | 'scrollable'> {
   /** The avatar's View. */
-  ref?: Ref<View>
+  ref?: Ref<HostHandle>
   testID?: string
   /**
    * The person's name. It names the avatar for screen readers, and its first
@@ -18,5 +18,5 @@ export interface AvatarProps extends Omit<CommonProps, 'children' | 'scrollable'
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
   /** Default circle. */
   shape?: 'circle' | 'rounded'
-  labelStyle?: StyleProp<TextStyle>
+  labelStyle?: DazoStyleProp<DazoTextStyle>
 }

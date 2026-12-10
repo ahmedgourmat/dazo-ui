@@ -1,4 +1,4 @@
-import type { JSX } from 'react'
+import type { JSX, Ref } from 'react'
 import { StyleSheet, Text as RNText } from 'react-native'
 import { splitCommonProps, useCommonStyles } from '../../hooks/common.hooks'
 import type { TextProps } from './text.type'
@@ -52,7 +52,7 @@ const TextBase = ({
 
   return (
     <RNText
-      ref={ref}
+      ref={ref as Ref<RNText>}
       testID={testID}
       style={[styles.base, commonStyles, computedTextStyle, style]}
       numberOfLines={numberOfLines}

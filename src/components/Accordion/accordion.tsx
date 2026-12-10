@@ -1,4 +1,4 @@
-import { createContext, useContext, useId, useMemo, type Context, type JSX } from 'react'
+import { createContext, useContext, useId, useMemo, type Context, type JSX, type Ref } from 'react'
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { splitCommonProps, useCommonStyles } from '../../hooks/common.hooks'
 import { useControllableState } from '../../hooks/controllable'
@@ -70,7 +70,7 @@ const AccordionRoot = (props: AccordionProps): JSX.Element => {
 
   return (
     <AccordionContext.Provider value={context}>
-      <View ref={ref} testID={testID} style={[commonStyles, style]}>
+      <View ref={ref as Ref<View>} testID={testID} style={[commonStyles, style]}>
         {children}
       </View>
     </AccordionContext.Provider>

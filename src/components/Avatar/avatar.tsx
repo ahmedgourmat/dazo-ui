@@ -1,4 +1,4 @@
-import { useState, type JSX } from 'react'
+import { useState, type JSX, type Ref } from 'react'
 import { Image, StyleSheet, Text, View } from 'react-native'
 import { splitCommonProps, useCommonStyles } from '../../hooks/common.hooks'
 import { useTheme } from '../../providers'
@@ -41,7 +41,7 @@ const AvatarBase = ({
 
   return (
     <View
-      ref={ref}
+      ref={ref as Ref<View>}
       testID={testID}
       // One element for screen readers, named by the person's name.
       {...(name ? { accessible: true, role: 'img' as const, 'aria-label': name } : { 'aria-hidden': true })}

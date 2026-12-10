@@ -1,4 +1,4 @@
-import { useCallback, useId, useMemo, useRef, type JSX } from 'react'
+import { useCallback, useId, useMemo, useRef, type JSX, type Ref } from 'react'
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useControllableState } from '../../hooks/controllable'
 import { isFocusVisible, useFocusVisibleTracking } from '../../hooks/focusVisible'
@@ -41,7 +41,7 @@ const MenuRoot = ({
         'aria-controls': open ? menuId : undefined,
       })}
       <FloatingContent
-        ref={ref}
+        ref={ref as Ref<View>}
         testID={testID}
         component='Menu'
         open={open}

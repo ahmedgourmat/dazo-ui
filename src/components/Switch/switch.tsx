@@ -1,4 +1,4 @@
-import type { JSX } from 'react'
+import type { JSX, Ref } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { splitCommonProps, useCommonStyles } from '../../hooks/common.hooks'
 import { useControllableState } from '../../hooks/controllable'
@@ -63,7 +63,7 @@ const SwitchBase = ({
 
   return (
     <Pressable
-      ref={ref}
+      ref={ref as Ref<View>}
       testID={testID}
       onPress={toggle}
       disabled={disabled}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type JSX } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type JSX, type Ref } from 'react'
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useCommonStyles } from '../../hooks/common.hooks'
 import { useControllableState } from '../../hooks/controllable'
@@ -79,7 +79,7 @@ const TabsRoot = ({
 
   return (
     <TabsContext.Provider value={context}>
-      <View ref={ref} testID={testID} style={[commonStyles, style]}>
+      <View ref={ref as Ref<View>} testID={testID} style={[commonStyles, style]}>
         {children}
       </View>
     </TabsContext.Provider>

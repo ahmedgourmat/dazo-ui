@@ -1,4 +1,4 @@
-import { useMemo, type JSX } from 'react'
+import { useMemo, type JSX, type Ref } from 'react'
 import { StyleSheet, Text, View, type TextStyle, type ViewStyle } from 'react-native'
 import { splitCommonProps, useCommonStyles } from '../../hooks/common.hooks'
 import { useTheme } from '../../providers'
@@ -58,7 +58,7 @@ const BadgeBase = ({
   }, [theme, tone, variant, size])
 
   return (
-    <View ref={ref} testID={testID} style={[styles.box, box, commonStyles, style]}>
+    <View ref={ref as Ref<View>} testID={testID} style={[styles.box, box, commonStyles, style]}>
       {icon ? <View aria-hidden>{icon}</View> : dot ? <View aria-hidden style={[styles.dot, dot]} /> : null}
       {typeof children === 'string' || typeof children === 'number' ? (
         <Text style={[label, labelStyle]} numberOfLines={1}>{children}</Text>

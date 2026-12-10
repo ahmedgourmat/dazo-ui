@@ -1,4 +1,4 @@
-import { isValidElement, type ReactNode, type JSX } from 'react'
+import { isValidElement, type ReactNode, type JSX, type Ref } from 'react'
 import { ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useTheme } from '../../providers'
 import { splitCommonProps, useCommonStyles } from '../../hooks/common.hooks'
@@ -133,7 +133,7 @@ const TableBase = <T extends Record<string, unknown>>({
 
   const tableContent = (
     <View
-      ref={ref}
+      ref={ref as Ref<View>}
       testID={testID}
       style={[
         styles.table,

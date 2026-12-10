@@ -1,11 +1,11 @@
 import type { ReactNode, Ref } from 'react'
-import type { StyleProp, TextStyle, View } from 'react-native'
 import type { CommonProps } from '../../styles/commonStyling.type'
 import type { Tone } from '../../styles/color'
+import type { DazoStyleProp, DazoTextStyle, HostHandle } from '../../styles/style.types'
 
 export interface BadgeProps extends Omit<CommonProps, 'children' | 'scrollable'> {
   /** The badge's View. */
-  ref?: Ref<View>
+  ref?: Ref<HostHandle>
   testID?: string
   /** The label: usually a short text such as "New" or "3". */
   children: ReactNode
@@ -21,5 +21,5 @@ export interface BadgeProps extends Omit<CommonProps, 'children' | 'scrollable'>
   size?: 'sm' | 'md'
   /** Shown before the label, in place of the dot. */
   icon?: ReactNode
-  labelStyle?: StyleProp<TextStyle>
+  labelStyle?: DazoStyleProp<DazoTextStyle>
 }

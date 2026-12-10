@@ -1,9 +1,9 @@
 import type { ReactNode, Ref } from 'react'
-import type { StyleProp, View, ViewStyle } from 'react-native'
 import type { CommonProps } from '../../styles/commonStyling.type'
+import type { DazoStyleProp, DazoViewStyle, HostHandle } from '../../styles/style.types'
 
 export interface TabsProps extends Omit<CommonProps, 'children' | 'scrollable' | 'style'> {
-  ref?: Ref<View>
+  ref?: Ref<HostHandle>
   testID?: string
   /** The selected tab's value, when you control it (with `onChange`). */
   value?: string
@@ -17,7 +17,7 @@ export interface TabsProps extends Omit<CommonProps, 'children' | 'scrollable' |
   activation?: 'automatic' | 'manual'
   /** Tabs.List and Tabs.Panel. */
   children: ReactNode
-  style?: StyleProp<ViewStyle>
+  style?: DazoStyleProp<DazoViewStyle>
 }
 
 export interface TabsListProps {
@@ -27,7 +27,7 @@ export interface TabsListProps {
   fullWidth?: boolean
   /** Tabs.Tab elements. */
   children: ReactNode
-  style?: StyleProp<ViewStyle>
+  style?: DazoStyleProp<DazoViewStyle>
 }
 
 export interface TabsTabProps {
@@ -53,5 +53,5 @@ export interface TabsPanelProps {
    */
   unmountOnHide?: boolean
   children: ReactNode
-  style?: StyleProp<ViewStyle>
+  style?: DazoStyleProp<DazoViewStyle>
 }

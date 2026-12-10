@@ -1,4 +1,4 @@
-import type { JSX } from 'react'
+import type { JSX, Ref } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useTheme } from '../../providers'
 import { splitCommonProps, useCommonStyles } from '../../hooks/common.hooks'
@@ -39,7 +39,7 @@ const RadioGroupBase = ({
 
     return (
         <View
-            ref={ref}
+            ref={ref as Ref<View>}
             testID={testID}
             role='radiogroup'
             aria-label={accessibilityLabel}

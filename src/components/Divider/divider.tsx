@@ -1,4 +1,4 @@
-import type { JSX } from 'react'
+import type { JSX, Ref } from 'react'
 import { StyleSheet, Text, View, type ViewStyle } from 'react-native'
 import { useCommonStyles } from '../../hooks/common.hooks'
 import { useTheme } from '../../providers'
@@ -26,7 +26,7 @@ export const Divider = ({
   if (label && !vertical) {
     // The text is what screen readers read; the lines around it only decorate.
     return (
-      <View ref={ref} testID={testID} style={[styles.labelled, { gap: theme.space[3] }, commonStyles, style]}>
+      <View ref={ref as Ref<View>} testID={testID} style={[styles.labelled, { gap: theme.space[3] }, commonStyles, style]}>
         <View aria-hidden style={[styles.grow, line]} />
         <Text
           style={[
@@ -53,7 +53,7 @@ export const Divider = ({
 
   return (
     <View
-      ref={ref}
+      ref={ref as Ref<View>}
       testID={testID}
       {...(semantics as object)}
       style={[styles.line, line, commonStyles, style]}

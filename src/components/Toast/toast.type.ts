@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import type { StyleProp, ViewStyle } from 'react-native'
 import type { Tone } from '../../styles/color'
+import type { DazoStyleProp, DazoViewStyle } from '../../styles/style.types'
 
 export interface ToasterProps {
   /**
@@ -17,7 +17,7 @@ export interface ToasterProps {
   duration?: number
   /** Distance from the top or bottom edge, in px, e.g. to clear a tab bar or the safe area. Default 16. */
   offset?: number
-  style?: StyleProp<ViewStyle>
+  style?: DazoStyleProp<DazoViewStyle>
   testID?: string
 }
 

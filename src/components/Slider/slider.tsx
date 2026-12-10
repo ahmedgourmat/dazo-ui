@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type JSX } from 'react'
+import { useEffect, useRef, useState, type JSX, type Ref } from 'react'
 import { I18nManager, Platform, StyleSheet, Text, View, type ViewStyle } from 'react-native'
 import { splitCommonProps, useCommonStyles } from '../../hooks/common.hooks'
 import { useControllableState } from '../../hooks/controllable'
@@ -241,7 +241,7 @@ const SliderBase = (props: SliderProps): JSX.Element => {
 
   return (
     <View
-      ref={ref}
+      ref={ref as Ref<View>}
       testID={testID}
       style={[
         vertical ? styles.rootVertical : styles.root,

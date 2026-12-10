@@ -1,4 +1,4 @@
-import { useEffect, type JSX } from 'react'
+import { useEffect, type JSX, type Ref } from 'react'
 import { AccessibilityInfo, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { splitCommonProps, useCommonStyles } from '../../hooks/common.hooks'
 import { isFocusVisible, useFocusVisibleTracking } from '../../hooks/focusVisible'
@@ -45,7 +45,7 @@ const AlertBase = ({
 
   return (
     <View
-      ref={ref}
+      ref={ref as Ref<View>}
       testID={testID}
       // Danger interrupts screen readers; the others wait for a pause.
       role={tone === 'danger' ? 'alert' : 'status'}

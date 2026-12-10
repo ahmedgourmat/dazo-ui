@@ -1,11 +1,11 @@
 import type { Ref } from 'react'
-import type { View } from 'react-native'
 import type { CommonProps } from '../../styles/commonStyling.type'
 import type { Tone } from '../../styles/color'
+import type { HostHandle } from '../../styles/style.types'
 
 export interface ProgressProps extends Omit<CommonProps, 'children' | 'scrollable'> {
   /** The track's View. */
-  ref?: Ref<View>
+  ref?: Ref<HostHandle>
   testID?: string
   /** How much is done, from 0 to `max`. Leave it out when the progress isn't known: the bar then moves back and forth. */
   value?: number

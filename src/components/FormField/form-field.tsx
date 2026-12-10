@@ -1,4 +1,4 @@
-import { useId, useMemo, type JSX } from 'react'
+import { useId, useMemo, type JSX, type Ref } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { splitCommonProps, useCommonStyles } from '../../hooks/common.hooks'
 import { useTheme } from '../../providers'
@@ -45,7 +45,7 @@ const FormFieldBase = ({
   )
 
   return (
-    <View ref={ref} testID={testID} style={[styles.field, { gap: theme.space[1.5] }, commonStyles, style]}>
+    <View ref={ref as Ref<View>} testID={testID} style={[styles.field, { gap: theme.space[1.5] }, commonStyles, style]}>
       <Text
         nativeID={field.labelId}
         // On iOS and Android the control reads the label itself (see formFieldProps),

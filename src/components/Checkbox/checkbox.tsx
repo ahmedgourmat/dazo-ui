@@ -1,4 +1,4 @@
-import type { JSX } from 'react'
+import type { JSX, Ref } from 'react'
 import { Pressable, View, Text, StyleSheet } from 'react-native'
 import { useCheckboxStyles, useCheckboxLabelStyles } from './checkbox.hooks'
 import { formFieldProps, useFormField } from '../FormField/form-field.context'
@@ -59,7 +59,7 @@ const CheckboxBase = ({
 
   return (
     <Pressable
-      ref={ref}
+      ref={ref as Ref<View>}
       testID={testID}
       style={({ focused }: InteractionState) => [
         styles.container,

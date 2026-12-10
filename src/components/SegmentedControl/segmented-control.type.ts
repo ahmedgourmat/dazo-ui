@@ -1,6 +1,6 @@
 import type { ReactNode, Ref } from 'react'
-import type { StyleProp, View, ViewStyle } from 'react-native'
 import type { CommonProps } from '../../styles/commonStyling.type'
+import type { DazoStyleProp, DazoViewStyle, HostHandle } from '../../styles/style.types'
 
 export type SegmentedOption = {
   label: string
@@ -12,7 +12,7 @@ export type SegmentedOption = {
 
 export interface SegmentedControlProps extends Omit<CommonProps, 'children' | 'scrollable' | 'style'> {
   /** The group around the segments. */
-  ref?: Ref<View>
+  ref?: Ref<HostHandle>
   testID?: string
   /** Two to five short options work best. */
   options: SegmentedOption[]
@@ -28,5 +28,5 @@ export interface SegmentedControlProps extends Omit<CommonProps, 'children' | 's
   disabled?: boolean
   /** Names the group for screen readers ("View"). */
   accessibilityLabel?: string
-  style?: StyleProp<ViewStyle>
+  style?: DazoStyleProp<DazoViewStyle>
 }

@@ -1,4 +1,4 @@
-import { useMemo, type JSX } from 'react'
+import { useMemo, type JSX, type Ref } from 'react'
 import { Platform, View } from 'react-native'
 import { useCommonStyles } from '../../hooks/common.hooks'
 import { useReducedMotion } from '../../hooks/motion'
@@ -41,7 +41,7 @@ export const Skeleton = ({
   if (wrapper) {
     return (
       <View
-        ref={ref}
+        ref={ref as Ref<View>}
         testID={testID}
         // While loading the placeholders are hidden from screen readers; this
         // one element tells them the content is on its way.
@@ -58,7 +58,7 @@ export const Skeleton = ({
     const fontSize = theme.fontSize[textSize]
     const gap = theme.leading[textSize] - fontSize
     return (
-      <View ref={ref} testID={testID} aria-hidden style={[{ gap, alignSelf: 'stretch' }, commonStyles, style]}>
+      <View ref={ref as Ref<View>} testID={testID} aria-hidden style={[{ gap, alignSelf: 'stretch' }, commonStyles, style]}>
         {Array.from({ length: Math.max(1, lines) }, (_, index) => (
           <SkeletonBox
             key={index}
@@ -75,7 +75,7 @@ export const Skeleton = ({
 
   return (
     <SkeletonBox
-      ref={ref}
+      ref={ref as Ref<View>}
       testID={testID}
       style={[
         circle

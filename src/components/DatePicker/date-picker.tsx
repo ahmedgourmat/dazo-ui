@@ -1,4 +1,4 @@
-import { useState, type JSX } from 'react'
+import { useState, type JSX, type Ref } from 'react'
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useCommonStyles } from '../../hooks/common.hooks'
 import { useControllableState } from '../../hooks/controllable'
@@ -95,7 +95,7 @@ const DatePickerBase = ({
       <View style={[styles.container, field.box, commonStyles, style]}>
         {leftIcon ? <View style={{ marginStart: field.content.paddingHorizontal }}>{leftIcon}</View> : null}
         <Pressable
-          ref={ref}
+          ref={ref as Ref<View>}
           testID={testID}
           onPress={open}
           disabled={disabled}

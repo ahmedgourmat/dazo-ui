@@ -1,4 +1,4 @@
-import { Children, Fragment, isValidElement, type JSX, type ReactNode } from 'react'
+import { Children, Fragment, isValidElement, type JSX, type ReactNode, type Ref } from 'react'
 import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { isFocusVisible, useFocusVisibleTracking } from '../../hooks/focusVisible'
 import { useTheme } from '../../providers'
@@ -60,7 +60,7 @@ const ListItemBase = (props: ListItemProps): JSX.Element => {
   // Not pressable: a plain row, whose controls (a Switch in `trailing`) screen readers reach one by one.
   if (!onPress && !onLongPress && !href) {
     return (
-      <View ref={ref} testID={testID} style={[box, selected && { backgroundColor: colors.secondary }, style]}>
+      <View ref={ref as Ref<View>} testID={testID} style={[box, selected && { backgroundColor: colors.secondary }, style]}>
         <Content {...props} theme={theme} />
       </View>
     )
@@ -74,7 +74,7 @@ const ListItemBase = (props: ListItemProps): JSX.Element => {
 
   return (
     <Pressable
-      ref={ref}
+      ref={ref as Ref<View>}
       testID={testID}
       role={href ? 'link' : 'button'}
       disabled={disabled}

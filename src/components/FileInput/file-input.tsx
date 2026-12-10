@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState, type JSX } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type JSX, type Ref } from 'react'
 import { Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native'
 import { useTheme } from '../../providers'
 import { useCommonStyles } from '../../hooks/common.hooks'
@@ -177,7 +177,7 @@ const FileInputBase = ({
       ]}
     >
       <Pressable
-        ref={ref}
+        ref={ref as Ref<View>}
         testID={testID}
         onPress={handlePress}
         disabled={disabled}

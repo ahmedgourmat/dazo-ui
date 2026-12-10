@@ -1,4 +1,4 @@
-import { useState, type JSX } from 'react'
+import { useState, type JSX, type Ref } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useCommonStyles } from '../../hooks/common.hooks'
 import { useControllableState } from '../../hooks/controllable'
@@ -60,7 +60,7 @@ const SegmentedControlBase = ({
 
   return (
     <View
-      ref={ref}
+      ref={ref as Ref<View>}
       testID={testID}
       role='radiogroup'
       aria-label={accessibilityLabel}

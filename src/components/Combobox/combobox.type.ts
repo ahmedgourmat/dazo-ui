@@ -1,7 +1,7 @@
 import type { ReactNode, Ref } from 'react'
-import type { StyleProp, TextInput, TextStyle, ViewStyle } from 'react-native'
 import type { CommonProps } from '../../styles/commonStyling.type'
 import type { ControlSize } from '../../styles/tokens'
+import type { DazoStyleProp, DazoTextStyle, DazoViewStyle, HostHandle } from '../../styles/style.types'
 
 export type ComboboxOption = {
   label: string
@@ -11,7 +11,7 @@ export type ComboboxOption = {
 
 export interface ComboboxProps extends Omit<CommonProps, 'children' | 'scrollable' | 'style'> {
   /** The text field, so you can focus() it. */
-  ref?: Ref<TextInput>
+  ref?: Ref<HostHandle>
   /** On the text field, like `ref`; the list gets `${testID}-list`. */
   testID?: string
   /** Shown in the field, above the text, and the name screen readers use. */
@@ -55,6 +55,6 @@ export interface ComboboxProps extends Omit<CommonProps, 'children' | 'scrollabl
   /** The list scrolls past this height. Default 320. */
   maxHeight?: number
   leftIcon?: ReactNode
-  style?: StyleProp<ViewStyle>
-  labelStyle?: StyleProp<TextStyle>
+  style?: DazoStyleProp<DazoViewStyle>
+  labelStyle?: DazoStyleProp<DazoTextStyle>
 }

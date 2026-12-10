@@ -1,6 +1,6 @@
 import type { ReactNode, Ref } from 'react'
 import type { CommonProps } from '../../styles/commonStyling.type'
-import type { StyleProp, TextStyle, ViewStyle, View } from 'react-native'
+import type { DazoStyleProp, DazoTextStyle, DazoViewStyle, HostHandle } from '../../styles/style.types'
 
 export type PickedFile = {
   name: string
@@ -30,7 +30,7 @@ export type FilePicker = (options: FilePickerOptions) => Promise<PickedFile[] | 
 
 export interface FileInputProps extends Omit<CommonProps, 'children' | 'scrollable' | 'style'> {
   /** The pressable picker field. Use it to focus() or measure it. */
-  ref?: Ref<View>
+  ref?: Ref<HostHandle>
   /** Finds the component in end-to-end tests (Detox, Maestro, Playwright). Set on the same element as `ref`; on the web it becomes `data-testid`. */
   testID?: string
   label?: string
@@ -51,8 +51,8 @@ export interface FileInputProps extends Omit<CommonProps, 'children' | 'scrollab
   onFilesSelected?: (files: PickedFile[]) => void
   onPress?: () => void
   onClear?: () => void
-  style?: StyleProp<ViewStyle>
-  labelStyle?: StyleProp<TextStyle>
+  style?: DazoStyleProp<DazoViewStyle>
+  labelStyle?: DazoStyleProp<DazoTextStyle>
   /**
    * Opens your own picker instead of the built-in one. Required on iOS and
    * Android, which have no built-in picker: with expo-document-picker installed,

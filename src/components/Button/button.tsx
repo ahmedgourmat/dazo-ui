@@ -1,4 +1,4 @@
-import type { JSX } from 'react'
+import type { JSX, Ref } from 'react'
 import { Pressable, Text, ActivityIndicator, StyleSheet, View } from 'react-native'
 import { useButtonStyles } from './button.hooks'
 import type { ButtonProps } from './button.type'
@@ -42,7 +42,7 @@ const ButtonBase = ({
 
   return (
     <Pressable
-      ref={ref}
+      ref={ref as Ref<View>}
       testID={testID}
       onPress={onPress}
       onLongPress={onLongPress}

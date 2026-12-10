@@ -1,11 +1,11 @@
 import type { Ref } from 'react'
-import type { StyleProp, TextStyle, Text } from 'react-native'
 import type { CommonProps } from '../../styles/commonStyling.type'
 import type { FontSizeKey } from '../../styles/tokens'
+import type { DazoStyleProp, DazoTextStyle, HostHandle } from '../../styles/style.types'
 
 export interface TextProps extends Omit<CommonProps, 'style' | 'scrollable'> {
     /** The Text element. */
-    ref?: Ref<Text>
+    ref?: Ref<HostHandle>
     /** Finds the component in end-to-end tests (Detox, Maestro, Playwright). Set on the same element as `ref`; on the web it becomes `data-testid`. */
     testID?: string
     children?: React.ReactNode
@@ -16,17 +16,17 @@ export interface TextProps extends Omit<CommonProps, 'style' | 'scrollable'> {
     /** A theme color name ('foregroundMuted', 'danger', …) or any color. */
     color?: string
     fontSize?: number
-    fontWeight?: TextStyle['fontWeight']
-    fontFamily?: TextStyle['fontFamily']
-    fontStyle?: TextStyle['fontStyle']
+    fontWeight?: DazoTextStyle['fontWeight']
+    fontFamily?: DazoTextStyle['fontFamily']
+    fontStyle?: DazoTextStyle['fontStyle']
     lineHeight?: number
-    textAlign?: TextStyle['textAlign']
-    textTransform?: TextStyle['textTransform']
-    textDecorationLine?: TextStyle['textDecorationLine']
+    textAlign?: DazoTextStyle['textAlign']
+    textTransform?: DazoTextStyle['textTransform']
+    textDecorationLine?: DazoTextStyle['textDecorationLine']
     letterSpacing?: number
     /** At most this many lines; the rest is cut with an ellipsis (numberOfLines). */
     lines?: number
     /** At most this many characters; longer text is cut and ends with "...". */
     letters?: number
-    style?: StyleProp<TextStyle>
+    style?: DazoStyleProp<DazoTextStyle>
 }

@@ -1,10 +1,10 @@
 import type { ReactElement, ReactNode, Ref } from 'react'
-import type { StyleProp, View, ViewStyle } from 'react-native'
 import type { Placement } from './position'
+import type { DazoStyleProp, DazoViewStyle, HostHandle } from '../../styles/style.types'
 
 export interface PopoverProps {
   /** The floating panel. */
-  ref?: Ref<View>
+  ref?: Ref<HostHandle>
   testID?: string
   /**
    * The element that opens it, e.g. `<Button label="Share" />`. It must pass
@@ -33,5 +33,5 @@ export interface PopoverProps {
   maxHeight?: number
   /** The panel's name for screen readers. */
   accessibilityLabel?: string
-  style?: StyleProp<ViewStyle>
+  style?: DazoStyleProp<DazoViewStyle>
 }

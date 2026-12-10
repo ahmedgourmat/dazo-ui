@@ -1,11 +1,11 @@
 import type { ReactNode, Ref } from 'react'
-import type { View } from 'react-native'
 import type { CommonProps } from '../../styles/commonStyling.type'
 import type { FontSizeKey } from '../../styles/tokens'
+import type { HostHandle } from '../../styles/style.types'
 
 export interface SkeletonProps extends Omit<CommonProps, 'children' | 'scrollable'> {
   /** The wrapper's View, or the block's. */
-  ref?: Ref<View>
+  ref?: Ref<HostHandle>
   testID?: string
   /**
    * Your real screen. While `loading`, every dazo-ui component inside draws a

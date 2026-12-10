@@ -1,4 +1,4 @@
-import { useState, type JSX } from 'react'
+import { useState, type JSX, type Ref } from 'react'
 import { Platform, StyleSheet, View } from 'react-native'
 import { splitCommonProps, useCommonStyles } from '../../hooks/common.hooks'
 import { useReducedMotion } from '../../hooks/motion'
@@ -35,7 +35,7 @@ const ProgressBase = ({
 
   return (
     <View
-      ref={ref}
+      ref={ref as Ref<View>}
       testID={testID}
       // Without it, iOS and Android don't treat the bar as one element, so
       // VoiceOver and TalkBack never stop on it or read its value.

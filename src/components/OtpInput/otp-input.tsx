@@ -1,4 +1,4 @@
-import { useState, type JSX } from 'react'
+import { useState, type JSX, type Ref } from 'react'
 import { Platform, StyleSheet, Text, TextInput, View, type TextStyle } from 'react-native'
 import { splitCommonProps, useCommonStyles } from '../../hooks/common.hooks'
 import { useControllableState } from '../../hooks/controllable'
@@ -113,7 +113,7 @@ const OtpInputBase = ({
           the keyboard's one-time-code suggestion all work as in any field. Its
           own text and caret are invisible; the cells show the code. */}
       <TextInput
-        ref={ref}
+        ref={ref as Ref<TextInput>}
         testID={testID}
         value={code}
         onChangeText={change}

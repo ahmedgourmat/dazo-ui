@@ -1,6 +1,6 @@
 import type { ReactNode, Ref } from 'react'
 import type { CommonProps } from '../../styles/commonStyling.type'
-import type { StyleProp, TextStyle, ViewStyle, View } from 'react-native'
+import type { DazoStyleProp, DazoTextStyle, DazoViewStyle, HostHandle } from '../../styles/style.types'
 
 export type SelectOption = {
   label: string
@@ -11,7 +11,7 @@ export type SelectOption = {
 
 export interface SelectProps extends Omit<CommonProps, 'children' | 'scrollable' | 'style'> {
   /** The pressable field that opens the menu. Use it to focus() or measure it. */
-  ref?: Ref<View>
+  ref?: Ref<HostHandle>
   /** Finds the component in end-to-end tests (Detox, Maestro, Playwright). Set on the same element as `ref`; on the web it becomes `data-testid`. */
   testID?: string
   label?: string
@@ -29,6 +29,6 @@ export interface SelectProps extends Omit<CommonProps, 'children' | 'scrollable'
   leftIcon?: ReactNode
   /** Replaces the default chevron. */
   rightIcon?: ReactNode
-  style?: StyleProp<ViewStyle>
-  labelStyle?: StyleProp<TextStyle>
+  style?: DazoStyleProp<DazoViewStyle>
+  labelStyle?: DazoStyleProp<DazoTextStyle>
 }

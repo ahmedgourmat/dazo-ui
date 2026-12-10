@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type JSX, type ReactNode, typ
 import { I18nManager, Platform, Pressable, ScrollView, StyleSheet, type StyleProp, type View, type ViewStyle } from 'react-native'
 import { useReducedMotion } from '../../hooks/motion'
 import { useTheme } from '../../providers'
+import type { HostHandle } from '../../styles/style.types'
 import { mergeRefs } from '../Overlay/merge-refs'
 import { Motion } from '../Overlay/motion'
 import { useOverlayHost } from '../Overlay/overlay.context'
@@ -13,7 +14,7 @@ import { inWindow, measureRelative } from './measure'
 import { computePosition, type Placement, type Rect, type Size } from './position'
 
 export type FloatingContentProps = {
-  ref?: Ref<View>
+  ref?: Ref<HostHandle>
   testID?: string
   /** The component name for the "needs an OverlayHost" error. */
   component: string
@@ -171,7 +172,7 @@ export const FloatingContent = ({
         <Pressable testID={testID ? `${testID}-backdrop` : undefined} accessible={false} style={StyleSheet.absoluteFill} onPress={onClose} />
       ) : null}
       <Motion
-        ref={mergeRefs(content, ref)}
+        ref={mergeRefs(content, ref as Ref<View>)}
         testID={testID}
         visible={visible && position !== null}
         from={{ opacity: 0, scale: 0.97 }}
