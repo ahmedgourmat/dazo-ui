@@ -2,7 +2,7 @@ import { render, renderHook, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { darkTheme, lightTheme } from '../../styles/theme'
-import { setSystemColorScheme } from '../../test/utils'
+import { isWeb, setSystemColorScheme } from '../../test/utils'
 import { ThemeProvider } from './Theme.provider'
 import { useTheme } from './Theme.context'
 
@@ -129,5 +129,55 @@ describe('ThemeProvider', () => {
       themeFrom({ colorScheme: 'dark', theme: { spacing: { md: 99 } } })
       expect(JSON.stringify([lightTheme, darkTheme])).toBe(before)
     })
+  })
+})
+
+describe.runIf(isWeb)('ThemeProvider on the web: CSS variables', () => {
+  /** The rules React put in <head> for the provider around `element`. */
+  const cssFor = (element: HTMLElement) => {
+    const scope = element.closest('[data-dz-theme]') as HTMLElement
+    const id = scope.getAttribute('data-dz-theme')
+    const sheets = [...document.head.querySelectorAll('style[data-precedence="dazo"]')]
+    return { scope, sheets: sheets.filter((sheet) => sheet.textContent?.includes(`[data-dz-theme="${id}"]`)) }
+  }
+
+  it('puts the variables in <head> once and scopes them to its children, without a box of its own', () => {
+    render(
+      <ThemeProvider colorScheme='light'>
+        <span>child</span>
+      </ThemeProvider>,
+    )
+    const { scope, sheets } = cssFor(screen.getByText('child'))
+    expect(scope.style.display).toBe('contents')
+    expect(sheets).toHaveLength(1)
+    expect(sheets[0].textContent).toContain(`--dz-color-primary:${lightTheme.colors.primary};`)
+    expect(sheets[0].textContent).not.toContain('@media')
+  })
+
+  it('follows the system in CSS as well, so the first paint already has the right colors', () => {
+    render(
+      <ThemeProvider>
+        <span>child</span>
+      </ThemeProvider>,
+    )
+    const { sheets } = cssFor(screen.getByText('child'))
+    expect(sheets[0].textContent).toContain(`@media (prefers-color-scheme: dark)`)
+    expect(sheets[0].textContent).toContain(`--dz-color-background:${darkTheme.colors.background};`)
+  })
+
+  it('gives a nested provider its own scope', () => {
+    render(
+      <ThemeProvider colorScheme='light'>
+        <span>outer</span>
+        <ThemeProvider colorScheme='light' accent='blue'>
+          <span>inner</span>
+        </ThemeProvider>
+      </ThemeProvider>,
+    )
+    const outer = cssFor(screen.getByText('outer'))
+    const inner = cssFor(screen.getByText('inner'))
+    expect(inner.scope).not.toBe(outer.scope)
+    expect(outer.scope.contains(inner.scope)).toBe(true)
+    expect(inner.sheets[0].textContent).not.toBe(outer.sheets[0].textContent)
   })
 })

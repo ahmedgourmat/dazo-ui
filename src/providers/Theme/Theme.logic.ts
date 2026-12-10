@@ -1,10 +1,7 @@
-import { useMemo, type JSX } from 'react'
-import { useColorScheme } from 'react-native'
 import { buildTheme, darkTheme, lightTheme, type Theme, type ThemeAccent, type ThemeMode } from '../../styles/theme'
-import { ThemeContext } from './Theme.context'
 import { mergeTheme, type DeepPartial } from './mergeTheme'
 
-type ThemeProviderProps = {
+export type ThemeProviderProps = {
   children: React.ReactNode
   // consumer can override any part of the theme
   theme?: DeepPartial<Theme>
@@ -41,37 +38,24 @@ const baseTheme = (mode: ThemeMode, accent: ThemeAccent): Theme => {
  */
 const contentKey = (value: unknown): string => (value === undefined ? '' : JSON.stringify(value))
 
-export const ThemeProvider = ({
-  children,
-  theme: overrides,
-  colorScheme = 'system',
-  accent = 'neutral',
-}: ThemeProviderProps): JSX.Element => {
-  const deviceScheme = useColorScheme()
-  const overridesKey = contentKey(overrides)
-  const accentKey = typeof accent === 'string' ? accent : contentKey(accent)
+/** The content keys of a provider's props: memoize on these, not on the objects. */
+export const themeKeys = (
+  overrides: DeepPartial<Theme> | undefined,
+  accent: ThemeAccent,
+): { overridesKey: string; accentKey: string } => ({
+  overridesKey: contentKey(overrides),
+  accentKey: typeof accent === 'string' ? accent : contentKey(accent),
+})
 
-  const resolvedTheme = useMemo(() => {
-    // decide which base theme to use
-    const isDark =
-      colorScheme === 'dark' ||
-      (colorScheme === 'system' && deviceScheme === 'dark')
+/** The theme for one mode. Rebuilt from the keys, so the same content always gives the same theme object. */
+export const resolveTheme = (mode: ThemeMode, overridesKey: string, accentKey: string): Theme => {
+  const accent = accentKey.startsWith('{') ? (JSON.parse(accentKey) as ThemeAccent) : (accentKey as ThemeAccent)
+  const base = baseTheme(mode, accent)
 
-    // Rebuilt from the keys, so the same content always gives the same theme object.
-    const accentValue = accentKey.startsWith('{') ? (JSON.parse(accentKey) as ThemeAccent) : (accentKey as ThemeAccent)
-    const base = baseTheme(isDark ? 'dark' : 'light', accentValue)
+  // if consumer passed overrides, deep merge them on top of the base
+  if (!overridesKey) return base
 
-    // if consumer passed overrides, deep merge them on top of the base
-    if (!overridesKey) return base
-
-    // Every section (colors, spacing, radius, fontSize, …, and any you add)
-    // keeps the values you don't override.
-    return mergeTheme(base, JSON.parse(overridesKey) as DeepPartial<Theme>)
-  }, [deviceScheme, colorScheme, overridesKey, accentKey])
-
-  return (
-    <ThemeContext.Provider value={resolvedTheme}>
-      {children}
-    </ThemeContext.Provider>
-  )
+  // Every section (colors, spacing, radius, fontSize, …, and any you add)
+  // keeps the values you don't override.
+  return mergeTheme(base, JSON.parse(overridesKey) as DeepPartial<Theme>)
 }

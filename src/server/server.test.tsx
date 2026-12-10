@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import { renderToStaticMarkup, renderToString } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Button, Checkbox, Container, Input, Text, ThemeProvider } from '../index'
+import { isWeb } from '../hooks/platform'
 import { getStyleElement, getStyleSheet } from './index'
 
 // Next isn't installed here. This stands in for the App Router: it keeps the
@@ -89,5 +90,21 @@ describe('dazo-ui/next: DazoStyles (#77)', () => {
     // More of the page streams in with styles nobody has used yet.
     renderToString(<Container padding={37} />)
     expect(renderToStaticMarkup(<>{flush()}</>)).toContain(getStyleSheet().textContent)
+  })
+})
+
+// Web only: iOS and Android have no CSS; the native provider renders nothing but its children.
+describe.runIf(isWeb)('ThemeProvider on the server', () => {
+  it('sends the theme variables with the HTML, light and dark, so nothing flashes', () => {
+    const html = renderToString(
+      <ThemeProvider>
+        <span>hello</span>
+      </ThemeProvider>,
+    )
+    const id = html.match(/data-dz-theme="([^"]+)"/)?.[1]
+    expect(id).toBeTruthy()
+    expect(html).toMatch(/<style[^>]*data-precedence="dazo"/)
+    expect(html).toContain(`[data-dz-theme="${id}"]{`)
+    expect(html).toContain('@media (prefers-color-scheme: dark)')
   })
 })
