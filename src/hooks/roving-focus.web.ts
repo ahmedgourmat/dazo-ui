@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { I18nManager } from 'react-native'
+import { isRightToLeft } from './direction'
 import type { RovingFocusOptions } from './roving-focus.type'
 export type { RovingFocusOptions }
 
@@ -51,7 +51,7 @@ export const useRovingFocus = ({
         )
         if (items.length === 0) return
         const current = items.indexOf(activeElement() as Item)
-        const rtl = I18nManager.isRTL
+        const rtl = isRightToLeft(event.currentTarget)
         const vertical = orientation !== 'horizontal'
         const horizontal = orientation !== 'vertical'
         const step = (by: 1 | -1) => {

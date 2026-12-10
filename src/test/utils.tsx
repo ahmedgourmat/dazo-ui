@@ -5,6 +5,9 @@ import { ThemeProvider } from '../providers'
 import { changeReducedMotion, changeSystemScheme, type Scheme } from './match-media'
 
 /** Simulate the operating system switching between light and dark mode. */
+/** Which build the test runs against: true in the web project, false in the native one. */
+export { isWeb } from '../hooks/platform'
+
 export const setSystemColorScheme = (scheme: Scheme): void => {
   act(() => changeSystemScheme(scheme))
 }

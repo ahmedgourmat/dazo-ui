@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type JSX, type Ref } from 'react'
-import { I18nManager, Platform, StyleSheet, Text, View, type ViewStyle } from 'react-native'
+import { Platform, StyleSheet, Text, View, type ViewStyle } from 'react-native'
 import { splitCommonProps, useCommonStyles } from '../../hooks/common.hooks'
+import { isRightToLeft } from '../../hooks/direction'
 import { useControllableState } from '../../hooks/controllable'
 import { isFocusVisible, useFocusVisibleTracking } from '../../hooks/focusVisible'
 import { useReducedMotion } from '../../hooks/motion'
@@ -37,14 +38,6 @@ type LooseProps = Omit<SliderRangeProps, 'range' | 'value' | 'defaultValue' | 'o
 }
 
 type KeyEvent = { key: string; preventDefault: () => void; currentTarget?: unknown }
-type DomNode = { ownerDocument?: { defaultView?: { getComputedStyle: (node: unknown) => { direction: string } } | null } }
-
-/** Whether the slider runs right to left: the page's direction on the web. */
-const isRTL = (node: unknown): boolean => {
-  if (Platform.OS !== 'web') return I18nManager.isRTL
-  const element = node as DomNode | null
-  return element?.ownerDocument?.defaultView?.getComputedStyle(element).direction === 'rtl'
-}
 
 const SliderBase = (props: SliderProps): JSX.Element => {
   const {
@@ -154,7 +147,7 @@ const SliderBase = (props: SliderProps): JSX.Element => {
   const onKeyDown = (index: number) => (event: KeyEvent) => {
     const now = current.current[index]
     const page = pageStep(min, top, every)
-    const forward = vertical || !isRTL(event.currentTarget) ? 1 : -1
+    const forward = vertical || !isRightToLeft(event.currentTarget) ? 1 : -1
     const targets: Record<string, number> = {
       ArrowUp: now + every,
       ArrowDown: now - every,

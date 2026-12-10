@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
-import { Platform } from 'react-native'
 import { useTheme } from '../providers'
 import type { Theme } from '../styles/theme'
+import { systemFont } from './system-font'
 
 type FontWeight = 'normal' | 'bold' | '100' | '200' | '300' | '400' | '500' | '600' | '700' | '800' | '900'
 
@@ -35,18 +35,6 @@ export type NavigationTheme = {
     heavy: NavigationFontStyle
   }
 }
-
-// The system font, as React Navigation's own default themes name it, for themes that don't set one.
-const systemFont: { regular: string; medium: string; bold: string } =
-  Platform.select({
-    ios: { regular: 'System', medium: 'System', bold: 'System' },
-    android: { regular: 'sans-serif', medium: 'sans-serif-medium', bold: 'sans-serif' },
-    default: {
-      regular: 'system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
-      medium: 'system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
-      bold: 'system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
-    },
-  })
 
 /** A dazo-ui theme as a React Navigation theme: the same colors and fonts in headers, tab bars and screens. */
 export const toNavigationTheme = (theme: Theme): NavigationTheme => {

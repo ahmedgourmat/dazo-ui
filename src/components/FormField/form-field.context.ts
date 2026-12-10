@@ -1,5 +1,5 @@
 import { createContext, useContext, type Context } from 'react'
-import { Platform } from 'react-native'
+import { isWeb } from '../../hooks/platform'
 
 export type FormFieldState = {
   /** The id of the label, for aria-labelledby. */
@@ -48,7 +48,7 @@ export const formFieldProps = (
   const describedBy = [field.description ? field.descriptionId : undefined, options.ownDescriptionId].filter(Boolean).join(' ')
   const required = field.required && (options.requiredAllowed ?? REQUIRED_ALLOWED.has(kind))
 
-  if (Platform.OS === 'web') {
+  if (isWeb) {
     const labelledBy =
       kind === 'text' ? field.labelId
         : kind === 'value' ? [field.labelId, options.valueId].filter(Boolean).join(' ')
