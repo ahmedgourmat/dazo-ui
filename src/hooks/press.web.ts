@@ -15,12 +15,13 @@ export type PressHandlers = {
  * onPress and onLongPress as DOM handlers. A click (also Enter and Space on a
  * <button>) presses; holding the pointer down for 500ms long-presses instead.
  */
-export const usePress = (onPress?: () => void, onLongPress?: () => void): PressHandlers => {
+export const usePress = (onPress?: (event: MouseEvent) => void, onLongPress?: () => void): PressHandlers => {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const longPressed = useRef(false)
   useEffect(() => () => clearTimeout(timer.current), [])
 
-  if (!onLongPress) return { onClick: onPress && (() => onPress()) }
+  // The click event goes on to onPress, so a router's link handler can cancel the navigation.
+  if (!onLongPress) return { onClick: onPress && ((event) => onPress(event)) }
   const cancel = () => clearTimeout(timer.current)
   return {
     onPointerDown: (event) => {
@@ -35,10 +36,10 @@ export const usePress = (onPress?: () => void, onLongPress?: () => void): PressH
     onPointerUp: cancel,
     onPointerLeave: cancel,
     onPointerCancel: cancel,
-    onClick: () => {
+    onClick: (event) => {
       // The click that ends a long press isn't also a press.
       if (longPressed.current) longPressed.current = false
-      else onPress?.()
+      else onPress?.(event)
     },
   }
 }

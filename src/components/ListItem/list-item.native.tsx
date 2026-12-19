@@ -1,5 +1,5 @@
 import { Children, Fragment, isValidElement, type JSX, type ReactNode, type Ref } from 'react'
-import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native'
 import { isFocusVisible, useFocusVisibleTracking } from '../../hooks/focusVisible'
 import { useTheme } from '../../providers'
 import type { Theme } from '../../styles/theme'
@@ -48,7 +48,7 @@ const Content = ({ title, description, leading, trailing, theme }: ListItemProps
 }
 
 const ListItemBase = (props: ListItemProps): JSX.Element => {
-  const { ref, testID, onPress, onLongPress, href, hrefAttrs, disabled = false, selected = false, accessibilityLabel, style } = props
+  const { ref, testID, onPress, onLongPress, href, disabled = false, selected = false, accessibilityLabel, style } = props
   const theme = useTheme()
   const { colors, space } = theme
   useFocusVisibleTracking()
@@ -68,8 +68,8 @@ const ListItemBase = (props: ListItemProps): JSX.Element => {
 
   const press = () => {
     onPress?.()
-    // iOS and Android: open a full URL, unless onPress handles the link (Expo Router's <Link asChild>).
-    if (!onPress && href && Platform.OS !== 'web' && isFullUrl(href)) void Linking.openURL(href)
+    // Open a full URL, unless onPress handles the link (Expo Router's <Link asChild>).
+    if (!onPress && href && isFullUrl(href)) void Linking.openURL(href)
   }
 
   return (
@@ -82,11 +82,9 @@ const ListItemBase = (props: ListItemProps): JSX.Element => {
       aria-label={accessibilityLabel}
       onPress={press}
       onLongPress={onLongPress}
-      {...(Platform.OS === 'web'
-        ? // react-native-web renders a View with href as an <a>. React Native's types don't list these.
-          ({ href, hrefAttrs, 'aria-current': selected ? (href ? 'page' : 'true') : undefined } as object)
-        : // VoiceOver and TalkBack say "selected".
-          { 'aria-selected': selected })}
+      // VoiceOver and TalkBack say "selected". Only when it is: an unselected
+      // row says nothing either way, and a button can't be "not selected".
+      aria-selected={selected || undefined}
       style={({ hovered, pressed, focused }: InteractionState) => [
         box,
         (selected || ((hovered || pressed) && !disabled)) && { backgroundColor: colors.secondary },
