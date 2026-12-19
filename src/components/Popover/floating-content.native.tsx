@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type JSX, type ReactNode, type Ref, type RefObject } from 'react'
-import { I18nManager, Platform, Pressable, ScrollView, StyleSheet, type StyleProp, type View, type ViewStyle } from 'react-native'
+import { I18nManager, Pressable, ScrollView, StyleSheet, type StyleProp, type View, type ViewStyle } from 'react-native'
 import { useReducedMotion } from '../../hooks/motion'
 import { useTheme } from '../../providers'
 import type { HostHandle } from '../../styles/style.types'
@@ -47,7 +47,7 @@ export type FloatingContentProps = {
   closeOnFocusOut?: boolean
   /** Tooltips: not pressable, not focusable, no outside-press layer. */
   interactive?: boolean
-  /** Web, tooltips: the pointer moved onto or off the content (it stays open while hovered). */
+  /** Web, tooltips: the pointer moved onto or off the content (it stays open while hovered). Unused here. */
   onHoverChange?: (hovered: boolean) => void
   /** The surface's look; the default is the raised popover surface. */
   surfaceStyle?: StyleProp<ViewStyle>
@@ -82,7 +82,6 @@ export const FloatingContent = ({
   initialFocus,
   closeOnFocusOut = false,
   interactive = true,
-  onHoverChange,
   surfaceStyle,
   style,
   children,
@@ -167,8 +166,8 @@ export const FloatingContent = ({
 
   return (
     <Portal>
-      {/* iOS and Android: a press anywhere else closes it (and goes no further). */}
-      {interactive && Platform.OS !== 'web' ? (
+      {/* A press anywhere else closes it (and goes no further). */}
+      {interactive ? (
         <Pressable testID={testID ? `${testID}-backdrop` : undefined} accessible={false} style={StyleSheet.absoluteFill} onPress={onClose} />
       ) : null}
       <Motion
@@ -178,11 +177,8 @@ export const FloatingContent = ({
         from={{ opacity: 0, scale: 0.97 }}
         duration={duration}
         easing={theme.motion.easing.standard}
-        // A tooltip can be hovered (web), never pressed.
-        pointerEvents={interactive || (onHoverChange && Platform.OS === 'web') ? 'auto' : 'none'}
-        {...(onHoverChange && Platform.OS === 'web'
-          ? { onPointerEnter: () => onHoverChange(true), onPointerLeave: () => onHoverChange(false) }
-          : null)}
+        // A tooltip is never pressed.
+        pointerEvents={interactive ? 'auto' : 'none'}
         nativeID={nativeID}
         {...({ role, 'aria-label': accessibilityLabel, tabIndex: interactive ? -1 : undefined } as object)}
         onLayout={(event) => {
