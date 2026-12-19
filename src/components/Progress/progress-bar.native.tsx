@@ -1,13 +1,22 @@
 import { useEffect, useState, type JSX } from 'react'
-import { Animated, Easing, StyleSheet } from 'react-native'
+import { Animated, Easing, StyleSheet, type StyleProp, type ViewStyle } from 'react-native'
 import { SWEEP, UNKNOWN_SHARE } from './progress.constants'
-import type { ProgressBarProps } from './progress-bar.type'
-export type { ProgressBarProps }
+
+export type ProgressBarProps = {
+  /** The share of the track the bar covers, 0 to 1. */
+  share: number
+  /** False: unknown progress, the bar sweeps (or stays centered with reduced motion). */
+  known: boolean
+  /** Unknown progress, and motion allowed. */
+  moving: boolean
+  /** The track's width, measured by Progress (iOS and Android). */
+  trackWidth: number
+  style: StyleProp<ViewStyle>
+}
 
 /**
  * iOS and Android: the filled bar. For unknown progress it sweeps across the
- * track with Animated, on the native thread. The web uses progress-bar.web.tsx,
- * a CSS animation, so web bundles don't load Animated (#105).
+ * track with Animated, on the native thread. The web sweeps with CSS (progress.web.tsx).
  */
 export const ProgressBar = ({ share, known, moving, trackWidth, style }: ProgressBarProps): JSX.Element => {
   const [sweep] = useState(() => new Animated.Value(0))

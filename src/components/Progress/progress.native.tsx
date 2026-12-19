@@ -1,5 +1,5 @@
 import { useState, type JSX, type Ref } from 'react'
-import { Platform, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { splitCommonProps, useCommonStyles } from '../../hooks/common.hooks'
 import { useReducedMotion } from '../../hooks/motion'
 import { useTheme } from '../../providers'
@@ -27,9 +27,7 @@ const ProgressBase = ({
   const known = value !== undefined
   const share = known ? Math.min(1, Math.max(0, value / (max || 1))) : UNKNOWN_SHARE
 
-  // Unknown progress: the bar sweeps across the track, unless motion is reduced
-  // (Animated on iOS and Android, CSS on the web: progress-bar.web.tsx).
-  const web = Platform.OS === 'web'
+  // Unknown progress: the bar sweeps across the track, unless motion is reduced.
   const moving = !known && !reduceMotion
   const [trackWidth, setTrackWidth] = useState(0)
 
@@ -45,7 +43,7 @@ const ProgressBase = ({
       aria-valuemin={0}
       aria-valuemax={known ? max : undefined}
       aria-valuenow={known ? Math.min(max, Math.max(0, value)) : undefined}
-      onLayout={web ? undefined : (event) => setTrackWidth(event.nativeEvent.layout.width)}
+      onLayout={(event) => setTrackWidth(event.nativeEvent.layout.width)}
       style={[
         styles.track,
         {
