@@ -9,17 +9,13 @@ import { formFieldProps, useFormField } from '../FormField/form-field.context'
 import { SkeletonBox } from '../Skeleton/skeleton-box'
 import { withSkeleton } from '../Skeleton/with-skeleton'
 import { Caret } from './caret'
+import { CELL_TEXT, cleanCode } from './otp-input.logic'
 import type { OtpInputProps } from './otp-input.type'
 
-/**
- * Only the characters a code can have, at most `length`: pasting "Code:
- * 123 456" gives "123456". Letters are shown in capitals.
- */
-export const cleanCode = (text: string, type: 'numeric' | 'text', length: number): string =>
-  (type === 'numeric' ? text.replace(/\D/g, '') : text.replace(/[^\da-z]/gi, '').toUpperCase()).slice(0, length)
+export { cleanCode }
 
 /** The text in each cell size. */
-const TEXT = { sm: 'base', md: 'lg', lg: 'xl', xl: '2xl' } as const
+const TEXT = CELL_TEXT
 
 const OtpInputBase = ({
   ref,
@@ -156,14 +152,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   // 16px: smaller text in a focused field makes iOS Safari zoom in.
-  // React Native's types don't list outlineStyle 'none', but react-native-web passes it to CSS.
   input: {
     color: 'transparent',
     backgroundColor: 'transparent',
     fontSize: 16,
-    opacity: Platform.OS === 'web' ? 0 : 0.02,
-    outlineStyle: 'none',
-  } as unknown as TextStyle,
+    opacity: 0.02,
+  } as TextStyle,
 })
 
 // Inside <Skeleton loading>: the cells.
