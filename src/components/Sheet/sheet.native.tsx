@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type JSX } from 'react'
+import { useCallback, useEffect, useId, useRef, type JSX } from 'react'
 import {
   AccessibilityInfo,
   Dimensions,
@@ -19,19 +19,14 @@ import { useModalBehavior } from '../Overlay/modal'
 import { Motion, type MotionFrom } from '../Overlay/motion'
 import { useOverlayHost } from '../Overlay/overlay.context'
 import { Portal } from '../Overlay/portal'
-import { nextFrame, usePresence } from '../Overlay/presence'
+import { usePresence } from '../Overlay/presence'
 import { DragFrame } from './drag-frame'
+import { useSheetLayout, type Side } from './sheet.logic'
 import type { SheetProps } from './sheet.type'
-
-type Side = NonNullable<SheetProps['side']>
 
 /** Where it starts when it slides in: just past its edge. */
 const slideFrom = (side: Side): MotionFrom => {
-  if (Platform.OS === 'web') {
-    // A percentage of the panel itself (CSS).
-    return side === 'bottom' ? { translateY: '100%' } : side === 'top' ? { translateY: '-100%' } : side === 'left' ? { translateX: '-100%' } : { translateX: '100%' }
-  }
-  // iOS and Android animate in pixels: the window's size is always far enough.
+  // Pixels: the window's size is always far enough.
   const { width, height } = Dimensions.get('window')
   return side === 'bottom' ? { translateY: height } : side === 'top' ? { translateY: -height } : side === 'left' ? { translateX: -width } : { translateX: width }
 }
@@ -76,55 +71,23 @@ export const Sheet = ({
   const panel = useRef<View>(null)
   const titleId = useId()
   const descriptionId = useId()
-  // While it closes, it keeps the layout it was open with: apps often clear
-  // the state that picks the side or the snap points as they close the sheet.
-  const [opened, setOpened] = useState({ side: sideProp ?? 'bottom', snapPoints })
-  useEffect(() => {
-    if (open) return nextFrame(() => setOpened({ side: sideProp ?? 'bottom', snapPoints }))
-  }, [open, sideProp, snapPoints])
-  const side: Side = open ? (sideProp ?? 'bottom') : opened.side
-  const shownSnapPoints = open ? snapPoints : opened.snapPoints
-  const vertical = side === 'bottom' || side === 'top'
-
   const close = useCallback(() => onOpenChange(false), [onOpenChange])
   useModalBehavior({ open, onClose: close, host, panel })
+  const { side, vertical, heights, snap, setHostHeight, setPanelHeight, onDragEnd } = useSheetLayout({
+    open,
+    side: sideProp,
+    snapPoints,
+    duration,
+    dismissible,
+    close,
+  })
 
   useEffect(() => {
     const name = title ?? accessibilityLabel
-    if (open && Platform.OS !== 'web' && name) {
+    if (open && name) {
       AccessibilityInfo.announceForAccessibility(description ? `${name}. ${description}` : name)
     }
   }, [open, title, accessibilityLabel, description])
-
-  // Snap points are fractions of the host's height, which is only known after layout.
-  const [hostHeight, setHostHeight] = useState(0)
-  const [panelHeight, setPanelHeight] = useState(0)
-  const [snap, setSnap] = useState(0)
-  // It opens at the first snap point again: reset once it has finished closing.
-  useEffect(() => {
-    if (open) return
-    const timer = setTimeout(() => setSnap(0), duration)
-    return () => clearTimeout(timer)
-  }, [open, duration])
-  const heights = useMemo(
-    () => (vertical && shownSnapPoints?.length && hostHeight > 0 ? shownSnapPoints.map((point) => point * hostHeight) : null),
-    [vertical, shownSnapPoints, hostHeight],
-  )
-
-  // A drag ends (iOS, Android): close it, or move to the snap point nearest to where it was let go.
-  const onDragEnd = useCallback((distance: number) => {
-    const current = heights ? heights[snap] : panelHeight
-    const target = current - distance
-    const smallest = heights ? heights[0] : panelHeight
-    if (dismissible && target < smallest * 0.6) {
-      close()
-      return
-    }
-    if (heights) {
-      const nearest = heights.reduce((best, height, index) => (Math.abs(height - target) < Math.abs(heights[best] - target) ? index : best), 0)
-      setSnap(nearest)
-    }
-  }, [heights, snap, panelHeight, dismissible, close])
 
   if (!mounted) return null
 
