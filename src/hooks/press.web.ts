@@ -1,4 +1,4 @@
-import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
 
 /** How long a press must be held to count as a long press, as React Native's Pressable. */
 const LONG_PRESS = 500
@@ -43,3 +43,19 @@ export const usePress = (onPress?: (event: MouseEvent) => void, onLongPress?: ()
     },
   }
 }
+
+/**
+ * Enter and Space for an element that isn't a <button> (a div with role
+ * checkbox, radio or switch): both activate it, as React Native's Pressable
+ * does on the web. Space doesn't scroll the page. Nothing while disabled.
+ */
+export const activateKeys = (onActivate: () => void, disabled = false): { onKeyDown?: (event: KeyboardEvent) => void } =>
+  disabled
+    ? {}
+    : {
+        onKeyDown: (event) => {
+          if (event.key !== 'Enter' && event.key !== ' ' && event.key !== 'Spacebar') return
+          event.preventDefault()
+          onActivate()
+        },
+      }
