@@ -3,6 +3,7 @@ import { useColorScheme } from '../../hooks/color-scheme'
 import { themeStyleSheet } from '../../styles/css-vars'
 import { ThemeContext } from './Theme.context'
 import { resolveTheme, themeKeys, type ThemeProviderProps } from './Theme.logic'
+import { ThemeScopeContext } from './Theme.scope'
 
 // Scopes the theme's CSS variables to the provider's children without adding a
 // box to the layout, so nested providers (another accent, overrides) win inside.
@@ -34,7 +35,7 @@ export const ThemeProvider = ({
       {/* React 19 puts it in <head> once, also when rendering on the server. */}
       <style href={`dz-theme-${sheet.id}`} precedence='dazo'>{sheet.css}</style>
       <div data-dz-theme={sheet.id} style={SCOPE}>
-        {children}
+        <ThemeScopeContext.Provider value={sheet.id}>{children}</ThemeScopeContext.Provider>
       </div>
     </ThemeContext.Provider>
   )

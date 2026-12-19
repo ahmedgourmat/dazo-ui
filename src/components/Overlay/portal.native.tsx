@@ -9,10 +9,10 @@ export interface PortalProps {
 }
 
 /**
- * iOS and Android: hands its content to the nearest OverlayHost, which draws
+ * Hands its content to the nearest OverlayHost, which draws
  * it in its layer. The content renders there, not here, so the theme is passed
  * along; other contexts reach it when the OverlayHost is inside their providers.
- * The web build uses portal.web.tsx (a real React portal).
+ * The web uses a real React portal (portal.web.tsx).
  */
 export const Portal = ({ children }: PortalProps): null => {
   const host = useOverlayHost('Portal')
