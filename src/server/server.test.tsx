@@ -3,6 +3,7 @@
 // instead of inserting it into a page.
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup, renderToString } from 'react-dom/server'
+import { StyleSheet, View } from 'react-native'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Button, Checkbox, Container, Input, Text, ThemeProvider } from '../index'
 import { isWeb } from '../hooks/platform'
@@ -90,8 +91,10 @@ describe('dazo-ui/next: DazoStyles (#77)', () => {
 
     expect(flush()).toBeNull()
 
-    // More of the page streams in with styles nobody has used yet.
-    renderToString(<Container padding={37} />)
+    // More of the page streams in with react-native-web styles nobody has used
+    // yet (react-native-web adds StyleSheet.create styles to its sheet at once).
+    const later = StyleSheet.create({ box: { padding: 37 } })
+    renderToString(<View style={later.box} />)
     expect(renderToStaticMarkup(<>{flush()}</>)).toContain(getStyleSheet().textContent)
   })
 })
