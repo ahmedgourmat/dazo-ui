@@ -1,5 +1,5 @@
 import type { JSX } from 'react'
-import { VALUE_SIZE } from '../../hooks/field.hooks'
+import { VALUE_SIZE } from '../../hooks/field-size'
 import { useTheme } from '../../providers'
 import { FieldSkeleton } from '../Skeleton/field-skeleton'
 import type { DatePickerProps } from './date-picker.type'
