@@ -1,20 +1,17 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type JSX, type Ref } from 'react'
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { useEffect, useRef, useState, type JSX, type Ref } from 'react'
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useCommonStyles } from '../../hooks/common.hooks'
-import { useControllableState } from '../../hooks/controllable'
 import { isFocusVisible, useFocusVisibleTracking } from '../../hooks/focusVisible'
 import { spaceKeyActivates } from '../../hooks/keyboard'
 import { useReducedMotion } from '../../hooks/motion'
 import { useRovingFocus } from '../../hooks/roving-focus'
-import { Indicator, type IndicatorLayout } from '../../primitives/indicator'
+import { Indicator } from '../../primitives/indicator'
 import { useTheme } from '../../providers'
 import { DISABLED_OPACITY, focusRing, type InteractionState } from '../../styles/interaction'
 import { Badge } from '../Badge'
-import { TabsContext, useTabs, type TabEntry, type TabsState } from './tabs.context'
+import { TabsContext, useTabs } from './tabs.context'
+import { useTabsState } from './tabs.logic'
 import type { TabsListProps, TabsPanelProps, TabsProps, TabsTabProps } from './tabs.type'
-
-/** Values become part of element ids, which can't hold spaces. */
-const idPart = (value: string) => value.replace(/[^\w-]/g, '_')
 
 const TabsRoot = ({
   ref,
@@ -22,60 +19,13 @@ const TabsRoot = ({
   value,
   defaultValue,
   onChange,
-  activation = 'automatic',
+  activation,
   children,
   style,
   ...commonProps
 }: TabsProps): JSX.Element => {
   const commonStyles = useCommonStyles(commonProps)
-  const [chosen, setChosen] = useControllableState<string | null>(value, defaultValue ?? null)
-  const [tabs, setTabs] = useState<TabEntry[]>([])
-  const [layouts, setLayouts] = useState<Record<string, IndicatorLayout>>({})
-  const baseId = useId()
-
-  // A selected value without a tab (or a disabled one) falls back to the first enabled tab.
-  const firstEnabled = tabs.find((tab) => !tab.disabled)?.value ?? null
-  const valid = tabs.some((tab) => tab.value === chosen && !tab.disabled)
-  const selected = valid ? chosen : (firstEnabled ?? chosen)
-
-  const register = useCallback((tab: TabEntry) => {
-    setTabs((current) => {
-      const index = current.findIndex((item) => item.value === tab.value)
-      if (index === -1) return [...current, tab]
-      // Same place in the order when a tab changes (e.g. becomes disabled).
-      return current.map((item, at) => (at === index ? tab : item))
-    })
-    return () => setTabs((current) => current.filter((item) => item.value !== tab.value))
-  }, [])
-
-  const reportLayout = useCallback((tabValue: string, layout: IndicatorLayout) => {
-    setLayouts((current) =>
-      current[tabValue]?.x === layout.x && current[tabValue]?.width === layout.width ? current : { ...current, [tabValue]: layout },
-    )
-  }, [])
-
-  const select = useCallback(
-    (next: string) => {
-      if (next === selected) return
-      setChosen(next)
-      onChange?.(next)
-    },
-    [selected, setChosen, onChange],
-  )
-
-  const context = useMemo<TabsState>(
-    () => ({
-      selected,
-      tabStop: selected !== null && tabs.some((tab) => tab.value === selected && !tab.disabled) ? selected : firstEnabled,
-      select,
-      activation,
-      idOf: (tabValue, part) => `${baseId}-${part}-${idPart(tabValue)}`,
-      register,
-      layouts,
-      reportLayout,
-    }),
-    [selected, tabs, firstEnabled, select, activation, baseId, register, layouts, reportLayout],
-  )
+  const context = useTabsState({ value, defaultValue, onChange, activation })
 
   return (
     <TabsContext.Provider value={context}>
@@ -192,7 +142,7 @@ export const TabsTab = ({ testID, value, label, icon, badge, disabled = false }:
       style={({ hovered, focused }: InteractionState) => [
         styles.tab,
         {
-          minHeight: Platform.OS === 'web' ? theme.controlHeight.md : theme.controlHeight.lg,
+          minHeight: theme.controlHeight.lg,
           paddingHorizontal: space[3],
           gap: space[1.5],
         },
@@ -241,8 +191,6 @@ export const TabsPanel = ({ testID, value, unmountOnHide = false, children, styl
       role='tabpanel'
       nativeID={tabs.idOf(value, 'panel')}
       aria-labelledby={tabs.idOf(value, 'tab')}
-      // Web: the panel itself is reachable with Tab, for panels without controls.
-      {...(Platform.OS === 'web' ? { tabIndex: 0 } : null)}
       style={[!isSelected && styles.hidden, style]}
     >
       {children}
