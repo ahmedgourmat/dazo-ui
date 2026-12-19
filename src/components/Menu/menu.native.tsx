@@ -1,5 +1,5 @@
 import { useCallback, useId, useMemo, useRef, type JSX, type Ref } from 'react'
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useControllableState } from '../../hooks/controllable'
 import { isFocusVisible, useFocusVisibleTracking } from '../../hooks/focusVisible'
 import { spaceKeyActivates } from '../../hooks/keyboard'
@@ -99,8 +99,8 @@ export const MenuItem = ({
       style={({ hovered, pressed, focused }: InteractionState) => [
         styles.item,
         {
-          // Easier to tap on a phone, compact under a mouse.
-          minHeight: Platform.OS === 'web' ? theme.controlHeight.sm : theme.controlHeight.lg,
+          // Easier to tap on a phone (the web, under a mouse, is compact).
+          minHeight: theme.controlHeight.lg,
           paddingHorizontal: space[3],
           gap: space[2],
           borderRadius: theme.radius.sm,
