@@ -19,7 +19,6 @@ export const PICKER_FIELD_CSS: string =
   ':where(.dz-picker[data-disabled]){opacity:.5}' +
   '@media (hover:hover){:where(.dz-picker:not([data-disabled]):has(.dz-picker-button:hover)){background-color:var(--dz-color-surface-muted)}}' +
   `:where(.dz-picker:has(.dz-picker-button:focus-visible)){${FOCUS_RING}}` +
-  size('sm') + size('md') + size('lg') + size('xl') +
   // The button fills the box, so the whole field is clickable.
   `:where(.dz-picker-button){${BUTTON}align-items:center;flex:1 1 0%;flex-direction:row;outline-style:none;` +
   'padding:var(--dz-space-1-5) var(--dz-space-3);text-align:start}' +
@@ -32,4 +31,6 @@ export const PICKER_FIELD_CSS: string =
   'max-width:100%;overflow:hidden;overflow-wrap:normal;text-overflow:ellipsis;white-space:nowrap}' +
   ':where(.dz-picker-value[data-placeholder]){color:var(--dz-color-foreground-muted)}' +
   `:where(.dz-picker-icon){${BOX}align-items:center;justify-content:center}` +
-  ':where(.dz-picker-icon[data-side="left"]){margin-right:8px}:where(.dz-picker-icon[data-side="right"]){margin-left:8px}'
+  ':where(.dz-picker-icon[data-side="left"]){margin-right:8px}:where(.dz-picker-icon[data-side="right"]){margin-left:8px}' +
+  // After the value's own rule, whose text defaults would otherwise reset the size.
+  size('sm') + size('md') + size('lg') + size('xl')

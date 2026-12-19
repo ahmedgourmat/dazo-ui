@@ -6,6 +6,12 @@ import { withSkeleton } from '../Skeleton/with-skeleton'
 import { BADGE_CSS } from './badge.styles.web'
 import type { BadgeProps } from './badge.type'
 
+// The placeholder's text: only the label's size, so the pill is as wide as before.
+const SKELETON_TEXT = {
+  sm: { fontSize: 'var(--dz-font-size-xs)', lineHeight: 'var(--dz-leading-xs)', whiteSpace: 'nowrap' },
+  md: { fontSize: 'var(--dz-font-size-sm)', lineHeight: 'var(--dz-leading-sm)', whiteSpace: 'nowrap' },
+} as const
+
 const isLabel = (children: unknown): children is string | number => typeof children === 'string' || typeof children === 'number'
 
 /**
@@ -55,9 +61,10 @@ const BadgeSkeleton = (props: BadgeProps): JSX.Element => {
   const styleProps = useStyleProps(splitCommonProps(props)[0])
 
   return (
-    <SkeletonBox className='dz-badge' data={{ 'data-size': size }} style={[styleProps, toCss(style)]}>
+    // No border: the placeholder is as wide as the label and its padding.
+    <SkeletonBox className='dz-badge' data={{ 'data-size': size }} style={[{ borderWidth: 0 }, styleProps, toCss(style)]}>
       <Css id='dz-badge' css={BADGE_CSS} />
-      <span className='dz-badge-label' style={mergeCss(toCss(labelStyle), HIDDEN_TEXT)}>
+      <span className='dz-text' style={mergeCss(SKELETON_TEXT[size], toCss(labelStyle), HIDDEN_TEXT)}>
         {isLabel(children) ? children : ' '}
       </span>
     </SkeletonBox>

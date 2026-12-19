@@ -83,6 +83,8 @@ const FormFieldBase = ({
   )
 }
 
+const SMALL_TEXT = { fontSize: 'var(--dz-font-size-sm)', lineHeight: 'var(--dz-leading-sm)' }
+
 // Inside <Skeleton loading>: the label's and the description's width around the
 // control, which draws its own placeholder.
 const FormFieldSkeleton = (props: FormFieldProps): JSX.Element => {
@@ -91,7 +93,7 @@ const FormFieldSkeleton = (props: FormFieldProps): JSX.Element => {
   const description = error || helperText
   const line = (text: string, textStyle: FormFieldProps['labelStyle']) => (
     <SkeletonBox style={{ alignSelf: 'flex-start', borderRadius: 'var(--dz-radius-sm)' }}>
-      <span className='dz-form-field-text' style={mergeCss(toCss(textStyle), HIDDEN_TEXT)}>{text}</span>
+      <span className='dz-text' style={mergeCss(SMALL_TEXT, toCss(textStyle), HIDDEN_TEXT)}>{text}</span>
     </SkeletonBox>
   )
 

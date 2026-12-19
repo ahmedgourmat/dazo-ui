@@ -43,7 +43,8 @@ const CSS =
   ':where(.dz-select[data-size="lg"] .dz-select-icon[data-side="right"],.dz-select[data-size="xl"] .dz-select-icon[data-side="right"]){margin-right:var(--dz-space-4)}' +
   `:where(.dz-select-chevron){${TEXT}color:var(--dz-color-foreground-muted);font-size:var(--dz-font-size-sm)}` +
   // The options. Compact under a mouse.
-  `:where(.dz-select-list){${BOX}padding:var(--dz-space-1)}` +
+  // Under the field the list brings its padding; in the modal the menu has it.
+  `:where(.dz-select-list){${BOX}}:where(.dz-select-list[data-anchored]){padding:var(--dz-space-1)}` +
   `:where(.dz-select-option){${BOX}align-items:center;border-radius:var(--dz-radius-sm);cursor:pointer;flex-direction:row;` +
   'min-height:var(--dz-control-height-md);outline-style:none;padding:0 var(--dz-space-3)}' +
   ':where(.dz-select-option[aria-checked="true"]:not([aria-disabled="true"]),.dz-select-option:not([aria-disabled="true"]):hover,' +
@@ -174,7 +175,7 @@ const SelectBase = ({
 
   const list = (
     // One choice out of many.
-    <div className='dz-select-list' role={anchored ? undefined : 'radiogroup'} aria-label={anchored ? undefined : menuName} {...roving}>
+    <div className='dz-select-list' data-anchored={anchored || undefined} role={anchored ? undefined : 'radiogroup'} aria-label={anchored ? undefined : menuName} {...roving}>
       {options.map(renderOption)}
     </div>
   )

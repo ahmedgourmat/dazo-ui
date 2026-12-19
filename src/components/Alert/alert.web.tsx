@@ -60,6 +60,8 @@ const AlertBase = ({
   )
 }
 
+const SMALL_TEXT = { fontSize: 'var(--dz-font-size-sm)', lineHeight: 'var(--dz-leading-sm)' }
+
 // Inside <Skeleton loading>: the box, as high as its text.
 const AlertSkeleton = (props: AlertProps): JSX.Element => {
   const styleProps = useStyleProps(splitCommonProps(props)[0])
@@ -69,8 +71,8 @@ const AlertSkeleton = (props: AlertProps): JSX.Element => {
       <Css id='dz-alert' css={ALERT_CSS} />
       <div className='dz-alert-icon-space' />
       <div className='dz-alert-content'>
-        <span className='dz-alert-title' style={HIDDEN_TEXT}>{props.title}</span>
-        {props.description ? <span className='dz-alert-title' style={HIDDEN_TEXT}>{props.description}</span> : null}
+        <span className='dz-text' style={{ ...SMALL_TEXT, ...HIDDEN_TEXT }}>{props.title}</span>
+        {props.description ? <span className='dz-text' style={{ ...SMALL_TEXT, ...HIDDEN_TEXT }}>{props.description}</span> : null}
       </div>
     </SkeletonBox>
   )

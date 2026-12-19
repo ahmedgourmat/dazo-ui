@@ -45,8 +45,13 @@ export const BOX: string =
 /** BOX for a <button>: no browser background, font or color of its own. */
 export const BUTTON: string = BOX + 'background:none;color:inherit;cursor:pointer;font:inherit;text-align:inherit;-webkit-tap-highlight-color:transparent;'
 
+// React Native's Text on the web: 14px in the system font, black, unless the
+// component sets its own (most do, from the theme).
+const SYSTEM_FONT = '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif'
+
 export const TEXT: string =
-  'border:0 solid;box-sizing:border-box;display:inline;margin:0;padding:0;white-space:pre-wrap;overflow-wrap:break-word;'
+  `color:black;font:14px ${SYSTEM_FONT};` +
+  'border:0 solid;box-sizing:border-box;display:inline;margin:0;padding:0;text-align:start;white-space:pre-wrap;overflow-wrap:break-word;'
 
 /** The keyboard focus ring: 2px in the theme's `ring` color, 2px outside the element. */
 export const FOCUS_RING: string = 'outline:2px solid var(--dz-color-ring);outline-offset:2px;'

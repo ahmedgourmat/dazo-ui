@@ -7,7 +7,15 @@ import { SkeletonBox } from '../Skeleton/skeleton-box'
 import { withSkeleton } from '../Skeleton/with-skeleton'
 import type { SpinnerProps } from './spinner.type'
 
-// sm 16 · md 20 · lg 36, the sizes iOS and Android draw.
+// iOS only draws 'small' (20) and 'large' (36), so sm is a scaled 'small': it
+// looks 16 wide and takes 20 of layout, the same on every platform.
+const SIZES = {
+  sm: { diameter: 20, scale: 0.8 },
+  md: { diameter: 20, scale: 1 },
+  lg: { diameter: 36, scale: 1 },
+} as const
+
+// The placeholder's circle: the size the indicator looks.
 const DIAMETERS = { sm: 16, md: 20, lg: 36 } as const
 
 const CSS = `:where(.dz-spinner){${BOX}align-items:center;align-self:flex-start;justify-content:center}`
@@ -41,7 +49,10 @@ const SpinnerBase = ({
     >
       <BaseCss />
       <Css id='dz-spinner' css={CSS} />
-      <Spin diameter={DIAMETERS[size]} color={colorVar(color, theme)} />
+      {/* A box of its own for the scale: the ring's own transform turns it. */}
+      <span aria-hidden style={{ display: 'flex', transform: SIZES[size].scale !== 1 ? `scale(${SIZES[size].scale})` : undefined }}>
+        <Spin diameter={SIZES[size].diameter} color={colorVar(color, theme)} />
+      </span>
     </div>
   )
 }
