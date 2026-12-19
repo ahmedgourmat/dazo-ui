@@ -60,7 +60,7 @@ export const Dialog = ({
 
   // iOS and Android have no aria-labelledby: say what opened.
   useEffect(() => {
-    if (open && Platform.OS !== 'web') {
+    if (open) {
       AccessibilityInfo.announceForAccessibility(description ? `${title}. ${description}` : title)
     }
   }, [open, title, description])
