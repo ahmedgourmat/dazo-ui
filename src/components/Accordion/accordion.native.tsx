@@ -1,72 +1,18 @@
-import { createContext, useContext, useId, useMemo, type Context, type JSX, type Ref } from 'react'
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { useContext, type JSX, type Ref } from 'react'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { splitCommonProps, useCommonStyles } from '../../hooks/common.hooks'
-import { useControllableState } from '../../hooks/controllable'
 import { isFocusVisible, useFocusVisibleTracking } from '../../hooks/focusVisible'
 import { useReducedMotion } from '../../hooks/motion'
 import { Collapse } from '../../primitives/collapse'
 import { useTheme } from '../../providers'
-import { DISABLED_OPACITY, cssTransition, focusRing, type InteractionState } from '../../styles/interaction'
+import { DISABLED_OPACITY, focusRing, type InteractionState } from '../../styles/interaction'
+import { AccordionContext, useAccordionState } from './accordion.logic'
 import type { AccordionItemProps, AccordionProps } from './accordion.type'
 
-type AccordionState = {
-  isOpen: (value: string) => boolean
-  /** An open item that can't close (single, not collapsible). */
-  isLocked: (value: string) => boolean
-  toggle: (value: string) => void
-  headingLevel: number
-  idOf: (value: string, part: 'header' | 'region') => string
-}
-
-const AccordionContext: Context<AccordionState | null> = createContext<AccordionState | null>(null)
-
-const idPart = (value: string) => value.replace(/[^\w-]/g, '_')
-const NONE: string[] = []
-
 const AccordionRoot = (props: AccordionProps): JSX.Element => {
-  const { ref, testID, headingLevel = 3, children, style } = props
+  const { ref, testID, children, style } = props
   const commonStyles = useCommonStyles(splitCommonProps(props)[0])
-  const baseId = useId()
-  const multiple = props.type === 'multiple'
-
-  // Both shapes keep their own state, so the hooks run in the same order whatever `type` is.
-  const [single, setSingle] = useControllableState<string | null>(
-    multiple ? undefined : props.value,
-    multiple ? null : (props.defaultValue ?? null),
-  )
-  const [many, setMany] = useControllableState<string[]>(
-    multiple ? props.value : undefined,
-    multiple ? (props.defaultValue ?? NONE) : NONE,
-  )
-  const open = useMemo(() => (multiple ? many : single === null ? NONE : [single]), [multiple, many, single])
-  const collapsible = multiple || Boolean((props as { collapsible?: boolean }).collapsible)
-  const onChange = props.onChange as ((value: string | null | string[]) => void) | undefined
-
-  const context = useMemo<AccordionState>(
-    () => ({
-      isOpen: (value) => open.includes(value),
-      isLocked: (value) => !collapsible && open.includes(value),
-      toggle: (value) => {
-        if (multiple) {
-          const next = open.includes(value) ? open.filter((item) => item !== value) : [...open, value]
-          setMany(next)
-          onChange?.(next)
-          return
-        }
-        if (open.includes(value)) {
-          if (!collapsible) return
-          setSingle(null)
-          onChange?.(null)
-          return
-        }
-        setSingle(value)
-        onChange?.(value)
-      },
-      headingLevel,
-      idOf: (value, part) => `${baseId}-${part}-${idPart(value)}`,
-    }),
-    [open, collapsible, multiple, setMany, setSingle, onChange, headingLevel, baseId],
-  )
+  const context = useAccordionState(props)
 
   return (
     <AccordionContext.Provider value={context}>
@@ -137,10 +83,7 @@ export const AccordionItem = ({ testID, value, title, description, icon, disable
           {/* Decoration: aria-expanded already says whether it is open. */}
           <View
             aria-hidden
-            style={[
-              { transform: [{ rotate: open ? '180deg' : '0deg' }] },
-              Platform.OS === 'web' && duration > 0 && cssTransition('transform', duration, theme.motion.easing.standard),
-            ]}
+            style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}
           >
             <Text style={{ color: colors.foregroundMuted, fontSize: theme.fontSize.sm }}>{'▾'}</Text>
           </View>
