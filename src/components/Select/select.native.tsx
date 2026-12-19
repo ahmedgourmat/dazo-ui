@@ -1,5 +1,5 @@
 import { useCallback, useContext, useId, useMemo, useRef, useState, type JSX } from 'react'
-import { FlatList, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { FlatList, Modal, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useTheme } from '../../providers'
 import { useCommonStyles } from '../../hooks/common.hooks'
 import { useFieldStyles, VALUE_SIZE } from '../../hooks/field.hooks'
@@ -62,8 +62,8 @@ const SelectBase = ({
 
   const displayValue = selectedOption?.label ?? placeholder
   const menuName = label ?? placeholder
-  // Rows are easier to tap on a phone, and more compact under a mouse.
-  const optionHeight = Platform.OS === 'web' ? theme.controlHeight.md : theme.controlHeight.lg
+  // Rows are easier to tap on a phone (the web, under a mouse, is compact).
+  const optionHeight = theme.controlHeight.lg
 
   const renderOption = (item: SelectOption) => {
     const isSelected = item.value === selected
@@ -125,7 +125,6 @@ const SelectBase = ({
         testID={testID}
         onPress={disabled ? undefined : () => setOpen(!open)}
         disabled={disabled}
-        {...openWithArrows(disabled, () => setOpen(true))}
         // No aria-label: the name comes from the visible label and value
         // ("Plan Pro"), so voice-control users can say what they see.
         role='button'
@@ -231,19 +230,6 @@ const SelectBase = ({
       )}
     </>
   )
-}
-
-/** Web: ArrowDown and ArrowUp open a closed select, like a native <select>. */
-const openWithArrows = (disabled: boolean, onOpen: () => void): object => {
-  if (Platform.OS !== 'web' || disabled) return {}
-  return {
-    onKeyDown: (event: { key: string; preventDefault: () => void }) => {
-      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-        event.preventDefault()
-        onOpen()
-      }
-    },
-  }
 }
 
 const styles = StyleSheet.create({
