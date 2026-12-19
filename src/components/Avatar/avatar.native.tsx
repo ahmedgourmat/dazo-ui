@@ -2,23 +2,12 @@ import { useState, type JSX, type Ref } from 'react'
 import { Image, StyleSheet, Text, View } from 'react-native'
 import { splitCommonProps, useCommonStyles } from '../../hooks/common.hooks'
 import { useTheme } from '../../providers'
+import { initialsOf, SIZES } from './avatar.logic'
 import type { AvatarProps } from './avatar.type'
 import { SkeletonBox } from '../Skeleton/skeleton-box'
 import { withSkeleton } from '../Skeleton/with-skeleton'
 
-const SIZES = { xs: 24, sm: 32, md: 40, lg: 48, xl: 64 } as const
-
-/**
- * The first letter of the first and last word, upper-cased: "Ada Lovelace" → "AL",
- * "Plato" → "P". Array.from keeps letters made of two UTF-16 units whole.
- */
-export const initialsOf = (name: string): string => {
-  const words = name.trim().split(/\s+/).filter(Boolean)
-  if (words.length === 0) return ''
-  const first = Array.from(words[0])[0]
-  const last = words.length > 1 ? Array.from(words[words.length - 1])[0] : ''
-  return `${first}${last}`.toLocaleUpperCase()
-}
+export { initialsOf }
 
 const AvatarBase = ({
   ref,
