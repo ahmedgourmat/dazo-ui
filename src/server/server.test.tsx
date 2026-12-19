@@ -17,10 +17,13 @@ vi.mock('next/navigation', () => ({
   },
 }))
 
-/** Every class react-native-web put in the HTML, e.g. "r-flexDirection-18u37iz". */
+/** Every class in the HTML: react-native-web's ("r-flexDirection-18u37iz") and dazo-ui's ("dz-button"). */
 const classesIn = (html: string): string[] => [
   ...new Set([...html.matchAll(/class="([^"]*)"/g)].flatMap((match) => match[1].split(/\s+/)).filter(Boolean)),
 ]
+
+/** The CSS of the <style> tags React put in the HTML: the web components' own sheets. */
+const styleTagsIn = (html: string): string => [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((match) => match[1]).join('')
 
 const page = (
   <ThemeProvider>
@@ -36,11 +39,11 @@ const page = (
 describe('dazo-ui/server (#77)', () => {
   it('has a rule for every class in the server-rendered HTML, so the page is styled before JavaScript loads', () => {
     const html = renderToString(page)
-    const { textContent } = getStyleSheet()
+    const css = getStyleSheet().textContent + styleTagsIn(html)
     const classes = classesIn(html)
 
     expect(classes.length).toBeGreaterThan(10)
-    const unstyled = classes.filter((name) => !textContent.includes(`.${name}`))
+    const unstyled = classes.filter((name) => !css.includes(`.${name}`))
     expect(unstyled).toEqual([])
   })
 

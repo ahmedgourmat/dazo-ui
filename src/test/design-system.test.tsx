@@ -300,17 +300,28 @@ describe('keyboard focus ring (web)', () => {
     for (const element of [button, checkbox]) {
       fireEvent.keyDown(document.body, { key: 'Tab' })
       act(() => element.focus())
-      expect([element.style.outlineStyle, element.style.outlineColor]).toEqual(['solid', ring])
+      const focused = getComputedStyle(element)
+      expect([focused.outlineStyle, focused.outlineColor]).toEqual(['solid', ring])
+      // Browsers match :focus-visible after keyboard focus and not after a
+      // click; jsdom matches it on any focus. So check that no plain :focus
+      // rule draws the ring, which a click would show too.
+      expect(focusRulesWithOutline(element)).toEqual([])
       act(() => element.blur())
-      expect(element.style.outlineStyle).toBe('')
-
-      fireEvent.mouseDown(element)
-      act(() => element.focus())
-      expect(element.style.outlineStyle).toBe('')
-      act(() => element.blur())
+      expect(getComputedStyle(element).outlineStyle).not.toBe('solid')
     }
   })
 })
+
+/** The CSS rules that match `element` through :focus (not :focus-visible) and draw an outline. */
+const focusRulesWithOutline = (element: Element): string[] => {
+  const rules = (list: CSSRuleList): CSSRule[] =>
+    Array.from(list).flatMap((rule) => ('cssRules' in rule ? rules((rule as CSSGroupingRule).cssRules) : [rule]))
+  return Array.from(document.styleSheets)
+    .flatMap((sheet) => rules(sheet.cssRules))
+    .filter((rule): rule is CSSStyleRule => 'selectorText' in rule)
+    .filter((rule) => /:focus(?!-visible)/.test(rule.selectorText) && rule.style.outlineStyle !== '' && element.matches(rule.selectorText))
+    .map((rule) => rule.selectorText)
+}
 
 describe('reduced motion', () => {
   it('useReducedMotion follows the system setting', async () => {
