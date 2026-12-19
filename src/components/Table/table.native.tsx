@@ -1,43 +1,11 @@
-import { isValidElement, type ReactNode, type JSX, type Ref } from 'react'
+import type { JSX, Ref } from 'react'
 import { ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useTheme } from '../../providers'
 import { splitCommonProps, useCommonStyles } from '../../hooks/common.hooks'
 import { SkeletonBox } from '../Skeleton/skeleton-box'
 import { useSkeleton } from '../Skeleton/skeleton.context'
-import type { TableAlign, TableColumn, TableProps } from './table.type'
-
-const applyOpacityToColor = (color: string, opacity: number) => {
-  const normalizedOpacity = Math.max(0, Math.min(1, opacity))
-
-  if (color.startsWith('#')) {
-    let hex = color.slice(1)
-
-    if (hex.length === 3) {
-      hex = hex.split('').map((char) => char + char).join('')
-    }
-
-    if (hex.length === 6) {
-      const r = Number.parseInt(hex.slice(0, 2), 16)
-      const g = Number.parseInt(hex.slice(2, 4), 16)
-      const b = Number.parseInt(hex.slice(4, 6), 16)
-      return `rgba(${r}, ${g}, ${b}, ${normalizedOpacity})`
-    }
-  }
-
-  if (color.startsWith('rgba(')) {
-    return color.replace(/rgba\(([^)]+),\s*([0-9.]+)\)/, (_match, channels) => {
-      return `rgba(${channels}, ${normalizedOpacity})`
-    })
-  }
-
-  if (color.startsWith('rgb(')) {
-    return color.replace(/rgb\(([^)]+)\)/, (_match, channels) => {
-      return `rgba(${channels}, ${normalizedOpacity})`
-    })
-  }
-
-  return color
-}
+import { applyOpacityToColor, getCellSizing, SKELETON_ROWS, stripes, toRenderableNode } from './table.logic'
+import type { TableAlign, TableProps } from './table.type'
 
 const getAlignStyles = (align: TableAlign = 'left') => {
   if (align === 'center') {
@@ -49,30 +17,6 @@ const getAlignStyles = (align: TableAlign = 'left') => {
   }
 
   return { alignItems: 'flex-start' as const }
-}
-
-const getCellSizing = <T extends Record<string, unknown>>(column: TableColumn<T>) => {
-  if (column.width !== undefined) {
-    return { width: column.width }
-  }
-
-  return { flex: column.flex ?? 1 }
-}
-
-const toRenderableNode = (content: unknown): ReactNode => {
-  if (content === null || content === undefined) {
-    return null
-  }
-
-  if (typeof content === 'string' || typeof content === 'number' || typeof content === 'boolean') {
-    return content
-  }
-
-  if (isValidElement(content) || Array.isArray(content)) {
-    return content as ReactNode
-  }
-
-  return String(content)
 }
 
 const TableBase = <T extends Record<string, unknown>>({
@@ -98,38 +42,12 @@ const TableBase = <T extends Record<string, unknown>>({
 }: TableProps<T>): JSX.Element => {
   const theme = useTheme()
   const commonStyles = useCommonStyles(commonProps)
-  const useStripedRows = stripedRow ?? striped
 
-  const getRowBackground = (rowIndex: number) => {
-    if (!useStripedRows) {
-      return 'transparent'
-    }
-
-    if (!rowColor) {
-      return rowIndex % 2 === 1 ? theme.colors.surfaceMuted : 'transparent'
-    }
-
-    if (rowIndex % 2 === 1) {
-      return applyOpacityToColor(rowColor, rowStripeOpacity)
-    }
-
-    // Give even rows a lighter tint only when a custom rowColor is provided.
-    return applyOpacityToColor(rowColor, rowStripeOpacity * 0.35)
-  }
-
-  const getColumnBackground = (columnIndex: number) => {
-    if (!stripedColumn) {
-      return undefined
-    }
-
-    if (!columnColor) {
-      return columnIndex % 2 === 1 ? applyOpacityToColor(theme.colors.secondary, 0.6) : undefined
-    }
-
-    return columnIndex % 2 === 1
-      ? applyOpacityToColor(columnColor, columnStripeOpacity)
-      : applyOpacityToColor(columnColor, columnStripeOpacity * 0.45)
-  }
+  const { rowBackground: getRowBackground, columnBackground: getColumnBackground } = stripes(
+    { striped, stripedRow, stripedColumn, rowColor, rowStripeOpacity, columnColor, columnStripeOpacity },
+    { row: theme.colors.surfaceMuted, column: applyOpacityToColor(theme.colors.secondary, 0.6) },
+    applyOpacityToColor,
+  )
 
   const tableContent = (
     <View
@@ -300,9 +218,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
 })
-
-/** Rows shown while loading when there is no data yet. */
-const SKELETON_ROWS = 3
 
 // Inside <Skeleton loading>: the table's frame and header, with a bar in each
 // cell. As many rows as `data` has (when refreshing), or three while it's empty.
