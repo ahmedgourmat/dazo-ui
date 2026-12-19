@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useId, useRef, useState, type JSX, type Ref } from 'react'
-import { Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native'
+import { useCallback, useId, useState, type JSX, type Ref } from 'react'
+import { Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native'
 import { useTheme } from '../../providers'
 import { useCommonStyles } from '../../hooks/common.hooks'
 import { useFieldStyles, VALUE_SIZE } from '../../hooks/field.hooks'
@@ -9,27 +9,6 @@ import type { FileInputProps, PickedFile } from './file-input.type'
 import { formFieldProps, useFormField } from '../FormField/form-field.context'
 import { FieldSkeleton } from '../Skeleton/field-skeleton'
 import { withSkeleton } from '../Skeleton/with-skeleton'
-
-// The parts of the browser API the web picker uses. The library is built
-// without DOM types because it also runs on iOS and Android.
-// File itself comes from React Native's global types.
-type WebFileInput = {
-  type: string
-  multiple: boolean
-  accept: string
-  files: ArrayLike<File> | null
-  onchange: (() => void) | null
-  click: () => void
-}
-type WebGlobals = {
-  document?: { createElement: (tag: 'input') => WebFileInput }
-  URL?: { createObjectURL?: (file: File) => string; revokeObjectURL?: (url: string) => void }
-}
-
-const revokeObjectUrls = (urls: string[]): void => {
-  const { URL: urlApi } = globalThis as unknown as WebGlobals
-  for (const url of urls) urlApi?.revokeObjectURL?.(url)
-}
 
 const FileInputBase = ({
   ref,
@@ -65,48 +44,10 @@ const FileInputBase = ({
   const [focused, setFocused] = useState(false)
   const [selectedFiles, setSelectedFiles] = useState<PickedFile[]>([])
 
-  // blob: URLs this FileInput created for the built-in web picker. Each set is
-  // freed when the selection changes, is cleared, or the FileInput unmounts;
-  // URLs from customPicker belong to the app and are left alone.
-  const ownedUrls = useRef<string[]>([])
-  useEffect(() => () => {
-    revokeObjectUrls(ownedUrls.current)
-    ownedUrls.current = []
-  }, [])
-
-  const applySelectedFiles = useCallback((files: PickedFile[], createdUrls: string[] = []) => {
-    revokeObjectUrls(ownedUrls.current)
-    ownedUrls.current = createdUrls
+  const applySelectedFiles = useCallback((files: PickedFile[]) => {
     setSelectedFiles(files)
     onFilesSelected?.(files)
   }, [onFilesSelected])
-
-  const openWebPicker = useCallback(() => {
-    const { document: doc, URL: urlApi } = globalThis as unknown as WebGlobals
-
-    if (!doc) {
-      return
-    }
-
-    const input = doc.createElement('input')
-    input.type = 'file'
-    input.multiple = multiple
-    input.accept = accept ?? ''
-
-    input.onchange = () => {
-      const files = Array.from(input.files ?? []).map((file) => ({
-        name: file.name,
-        uri: urlApi?.createObjectURL?.(file) ?? '',
-        size: file.size,
-        mimeType: file.type,
-        file,
-      }))
-
-      applySelectedFiles(files, files.map((file) => file.uri).filter(Boolean))
-    }
-
-    input.click()
-  }, [applySelectedFiles, accept, multiple])
 
   const warnNoNativePicker = useCallback(() => {
     console.warn(
@@ -139,13 +80,8 @@ const FileInputBase = ({
       return
     }
 
-    if (Platform.OS === 'web') {
-      openWebPicker()
-      return
-    }
-
     warnNoNativePicker()
-  }, [autoOpenPicker, disabled, onPress, warnNoNativePicker, openWebPicker, customPicker, applySelectedFiles, accept, multiple])
+  }, [autoOpenPicker, disabled, onPress, warnNoNativePicker, customPicker, applySelectedFiles, accept, multiple])
 
   const handleClear = useCallback(() => {
     applySelectedFiles([])

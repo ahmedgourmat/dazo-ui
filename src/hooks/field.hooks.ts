@@ -3,6 +3,7 @@ import type { Insets, TextStyle, ViewStyle } from 'react-native'
 import { useTheme } from '../providers'
 import { DISABLED_OPACITY, focusRing } from '../styles/interaction'
 import type { ControlSize } from '../styles/tokens'
+import { VALUE_SIZE } from './field-size'
 
 export type FieldStyles = {
   /** The bordered box. */
@@ -24,8 +25,7 @@ export type FieldStyles = {
   hitSlop: Insets
 }
 
-/** The text size of a field's value at each control size. */
-export const VALUE_SIZE = { sm: 'sm', md: 'base', lg: 'base', xl: 'lg' } as const
+export { VALUE_SIZE }
 
 /**
  * The look shared by fields that open something when pressed (Select,
