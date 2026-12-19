@@ -210,3 +210,25 @@ describe('useCommonStyles', () => {
     })
   })
 })
+
+// The React Native styles that the style props become on iOS and Android.
+// (The web turns them into CSS variables: style-props.web.test.tsx.)
+describe('style props use the tokens', () => {
+  const resolve = (props: Parameters<typeof useCommonStyles>[0]) =>
+    renderHook(() => useCommonStyles(props), {
+      wrapper: ({ children }: { children: ReactNode }) => <ThemeProvider colorScheme='light'>{children}</ThemeProvider>,
+    }).result.current
+
+  it('border widths by name or number', () => {
+    expect(resolve({ borderWidth: 'thin', borderTopWidth: 'medium', borderLeftWidth: 3 })).toEqual({
+      borderWidth: 1,
+      borderTopWidth: 2,
+      borderLeftWidth: 3,
+    })
+  })
+
+  it('shadow levels, which shadow* props can adjust', () => {
+    expect(resolve({ shadow: 'md' })).toEqual(lightTheme.shadow.md)
+    expect(resolve({ shadow: 'lg', shadowOpacity: 0.3 })).toEqual({ ...lightTheme.shadow.lg, shadowOpacity: 0.3 })
+  })
+})

@@ -158,7 +158,7 @@
     "build": "pnpm clean && rolldown -c && node scripts/emit-cjs-types.js",
     "prepack": "node scripts/copy-root-docs.js",
     "dev": "rolldown -c --watch",
-    "typecheck": "pnpm typecheck:web && pnpm typecheck:native && tsc --noEmit -p tsconfig.test.json",
+    "typecheck": "pnpm typecheck:web && pnpm typecheck:native && tsc --noEmit -p tsconfig.test.json && tsc --noEmit -p tsconfig.test.native.json",
     "typecheck:web": "tsc -p tsconfig.web.json",
     "typecheck:native": "tsc -p tsconfig.native.json",
     "lint": "eslint .",

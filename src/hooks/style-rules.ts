@@ -2,7 +2,7 @@ import type { CommonProps } from '../styles/commonStyling.type'
 
 // The style props every component accepts (padding="md", backgroundColor="primary",
 // width={120}, …) and how each becomes a style. Both platforms read this table:
-// common.hooks.ts turns the props into a React Native style, style-props.web.ts
+// common.hooks.native.ts turns the props into a React Native style, style-props.web.ts
 // into CSS. So iOS, Android and the web accept exactly the same props.
 
 export type StyleKey = Exclude<keyof CommonProps, 'children' | 'scrollable' | 'style' | 'className'>

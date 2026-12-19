@@ -1,0 +1,10 @@
+{
+  // Typechecks the tests of files only iOS and Android have (*.native.test.tsx),
+  // resolving the .native files first, as the native Vitest project does.
+  "extends": "./tsconfig.test.json",
+  "compilerOptions": {
+    "moduleSuffixes": [".native", ""]
+  },
+  "include": ["**/*.native.test.ts", "**/*.native.test.tsx", "test/**/*.ts", "test/**/*.tsx"],
+  "exclude": ["node_modules", "dist", "test/**/*.test.tsx"]
+}

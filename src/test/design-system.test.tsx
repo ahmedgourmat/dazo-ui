@@ -2,7 +2,6 @@ import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-li
 import type { ReactElement, ReactNode } from 'react'
 import { describe, expect, it } from 'vitest'
 import { Button, Checkbox, Input, Select, Text, ThemeProvider, useReducedMotion, useTheme } from '../index'
-import { useCommonStyles } from '../hooks/common.hooks'
 import { buildTheme, darkTheme, lightTheme, type Theme, type ThemeAccent, type ThemeMode } from '../styles/theme'
 import { accentPalettes, palette } from '../styles/tokens'
 import { hexToRgb, renderWithTheme, setReducedMotion } from './utils'
@@ -182,26 +181,6 @@ describe('deprecated names keep working', () => {
   it('when both names are overridden, the new one wins', () => {
     const theme = themeFrom({ colorScheme: 'light', theme: { colors: { foreground: '#000001', textPrimary: '#000002' } } })
     expect([theme.colors.foreground, theme.colors.textPrimary]).toEqual(['#000001', '#000001'])
-  })
-})
-
-describe('style props use the tokens', () => {
-  const resolve = (props: Parameters<typeof useCommonStyles>[0]) =>
-    renderHook(() => useCommonStyles(props), {
-      wrapper: ({ children }: { children: ReactNode }) => <ThemeProvider colorScheme='light'>{children}</ThemeProvider>,
-    }).result.current
-
-  it('border widths by name or number', () => {
-    expect(resolve({ borderWidth: 'thin', borderTopWidth: 'medium', borderLeftWidth: 3 })).toEqual({
-      borderWidth: 1,
-      borderTopWidth: 2,
-      borderLeftWidth: 3,
-    })
-  })
-
-  it('shadow levels, which shadow* props can adjust', () => {
-    expect(resolve({ shadow: 'md' })).toEqual(lightTheme.shadow.md)
-    expect(resolve({ shadow: 'lg', shadowOpacity: 0.3 })).toEqual({ ...lightTheme.shadow.lg, shadowOpacity: 0.3 })
   })
 })
 
