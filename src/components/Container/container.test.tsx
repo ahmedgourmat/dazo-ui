@@ -22,10 +22,8 @@ describe('Container', () => {
     )
 
     expect(screen.getByText('scrolled')).toBeTruthy()
-    // react-native-web draws ScrollView as an element that scrolls vertically.
-    const scrollers = [...container.querySelectorAll<HTMLElement>('*')].filter((el) =>
-      el.className.includes('r-overflowY') || el.style.overflowY === 'auto',
-    )
+    // An element that scrolls vertically holds the children.
+    const scrollers = [...container.querySelectorAll<HTMLElement>('*')].filter((el) => getComputedStyle(el).overflowY === 'auto')
     expect(scrollers.length).toBeGreaterThan(0)
   })
 })
