@@ -27,7 +27,13 @@ const Anchored = (props: Partial<ComboboxProps>) => (
 const input = () => screen.getByRole('combobox') as HTMLInputElement
 const type = (text: string) => fireEvent.change(input(), { target: { value: text } })
 const key = (name: string) => fireEvent.keyDown(input(), { key: name })
-const listed = () => screen.queryAllByRole('option').map((option) => option.textContent?.replace('✓', ''))
+// The web list is a listbox of options, highlighted while focus stays in the
+// field; iOS and Android show buttons that screen readers swipe to.
+const optionRole = isWeb ? 'option' : 'button'
+const rows = () =>
+  screen.queryAllByRole(optionRole).filter((row) => !['Clear', 'Show options'].includes(row.getAttribute('aria-label') ?? ''))
+const row = (name: string | RegExp) => screen.getByRole(optionRole, { name })
+const listed = () => rows().map((option) => option.textContent?.replace('✓', ''))
 const activeOption = () => {
   const id = input().getAttribute('aria-activedescendant')
   return id ? document.getElementById(id)?.textContent : null
@@ -47,7 +53,7 @@ describe('Combobox', () => {
     renderWithTheme(<Anchored />)
 
     expect(input().getAttribute('aria-expanded')).toBe('false')
-    expect(input().getAttribute('aria-autocomplete')).toBe('list')
+    if (isWeb) expect(input().getAttribute('aria-autocomplete')).toBe('list')
     expect(screen.getByRole('combobox', { name: 'Country' })).toBe(input())
     expect(screen.queryByRole('listbox')).toBeNull()
   })
@@ -58,16 +64,19 @@ describe('Combobox', () => {
 
     type('an')
 
-    const list = screen.getByRole('listbox', { name: 'Country' })
     expect(input().getAttribute('aria-expanded')).toBe('true')
-    expect(input().getAttribute('aria-controls')).toBe(list.id)
     expect(listed()).toEqual(['France', 'Germany'])
-    expect(activeOption()).toBe('France')
+    if (isWeb) {
+      const list = screen.getByRole('listbox', { name: 'Country' })
+      expect(input().getAttribute('aria-controls')).toBe(list.id)
+      expect(activeOption()).toBe('France')
+    }
     // Focus stays in the field.
     expect(document.activeElement).toBe(input())
   })
 
-  it('arrows move the highlight past disabled options and wrap; Enter picks', () => {
+  // Web only: the arrow keys and Enter; on iOS and Android the rows are pressed.
+  it.runIf(isWeb)('arrows move the highlight past disabled options and wrap; Enter picks', () => {
     const onChange = vi.fn()
     renderWithTheme(<Anchored onChange={onChange} />)
     input().focus()
@@ -93,7 +102,7 @@ describe('Combobox', () => {
     expect(document.activeElement).toBe(input())
   })
 
-  it('ArrowDown on a chosen value opens the full list at that option', () => {
+  it.runIf(isWeb)('ArrowDown on a chosen value opens the full list at that option', () => {
     renderWithTheme(<Anchored defaultValue='pt' />)
     input().focus()
 
@@ -108,13 +117,13 @@ describe('Combobox', () => {
     renderWithTheme(<Anchored onChange={onChange} />)
 
     type('sp')
-    fireEvent.click(screen.getByRole('option', { name: 'Spain' }))
+    fireEvent.click(row('Spain'))
 
     expect(onChange).toHaveBeenCalledWith('es')
     expect(input().value).toBe('Spain')
   })
 
-  it('pressing an option does not take focus from the field', () => {
+  it.runIf(isWeb)('pressing an option does not take focus from the field', () => {
     renderWithTheme(<Anchored />)
     input().focus()
     type('sp')
@@ -256,7 +265,7 @@ describe('Combobox', () => {
 
     type('Item')
 
-    const rendered = screen.getAllByRole('option').length
+    const rendered = rows().length
     expect(rendered).toBeGreaterThan(5)
     expect(rendered).toBeLessThan(100)
   })
@@ -264,7 +273,7 @@ describe('Combobox', () => {
   it('keeps the chosen label when a server search replaces the options', () => {
     const { rerender } = renderWithTheme(<Anchored options={countries} filter={false} />)
     type('spa')
-    fireEvent.click(screen.getByRole('option', { name: 'Spain' }))
+    fireEvent.click(row('Spain'))
 
     rerender(<Anchored options={[]} filter={false} />)
 
@@ -308,9 +317,19 @@ describe('Combobox', () => {
     vi.restoreAllMocks()
   })
 
-  it('has no accessibility problems while open', async () => {
+  // The open list is a listbox of options on the web. iOS and Android show
+  // buttons their screen readers swipe to, which HTML's listbox rules don't
+  // describe; there the closed field is checked.
+  it.runIf(isWeb)('has no accessibility problems while open', async () => {
     renderWithTheme(<Anchored />)
     type('a')
+    await act(async () => {})
+
+    expect(await accessibilityProblems()).toEqual([])
+  })
+
+  it.runIf(!isWeb)('has no accessibility problems while closed', async () => {
+    renderWithTheme(<Anchored defaultValue='fr' />)
     await act(async () => {})
 
     expect(await accessibilityProblems()).toEqual([])
