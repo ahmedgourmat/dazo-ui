@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState, type JSX } from 'react'
-import { AccessibilityInfo, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { useCallback, useEffect, useState, type JSX } from 'react'
+import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native'
 import { isFocusVisible, useFocusVisibleTracking } from '../../hooks/focusVisible'
 import { useReducedMotion } from '../../hooks/motion'
 import { useTheme } from '../../providers'
@@ -11,9 +11,8 @@ import { Motion } from '../Overlay/motion'
 import { usePresence } from '../Overlay/presence'
 import { Swipeable } from './swipe'
 import { ToastContext } from './toast.context'
-import type { ToasterProps, ToastItem, ToastOptions } from './toast.type'
-
-let nextId = 0
+import { useToastLifetime, useToasts } from './toast.logic'
+import type { ToasterProps, ToastItem } from './toast.type'
 
 type ToastViewProps = {
   item: ToastItem
@@ -33,19 +32,11 @@ const ToastView = ({ item, placement, duration, onDismiss }: ToastViewProps): JS
   const dismiss = useCallback(() => onDismiss(item.id), [onDismiss, item.id])
 
   // Closes itself, except while the pointer is over it or a button in it has focus.
-  const paused = hovered || focused
-  const lifetime = item.duration ?? duration
-  useEffect(() => {
-    if (paused || item.leaving || !Number.isFinite(lifetime)) return
-    const timer = setTimeout(dismiss, lifetime)
-    return () => clearTimeout(timer)
-  }, [paused, item.leaving, lifetime, dismiss])
+  useToastLifetime(item, duration, hovered || focused, dismiss)
 
-  // iOS and Android: say it out loud (the web uses the live region and role="alert").
+  // Say it out loud (the web uses the live region and role="alert").
   useEffect(() => {
-    if (Platform.OS !== 'web') {
-      AccessibilityInfo.announceForAccessibility(item.description ? `${item.title}. ${item.description}` : item.title)
-    }
+    AccessibilityInfo.announceForAccessibility(item.description ? `${item.title}. ${item.description}` : item.title)
   }, [item.title, item.description])
 
   const focusEvents = { onFocus: () => setFocused(true), onBlur: () => setFocused(false) }
@@ -161,38 +152,7 @@ export const Toaster = ({
   const theme = useTheme()
   const reduceMotion = useReducedMotion()
   const exit = reduceMotion ? 0 : theme.motion.duration.normal
-  const [items, setItems] = useState<ToastItem[]>([])
-
-  const dismiss = useCallback(
-    (id?: string) => {
-      setItems((current) => current.map((item) => (id === undefined || item.id === id ? { ...item, leaving: true } : item)))
-      // Removed once their exit animation has played.
-      setTimeout(() => {
-        setItems((current) => current.filter((item) => !(item.leaving && (id === undefined || item.id === id))))
-      }, exit)
-    },
-    [exit],
-  )
-
-  const toast = useCallback(
-    (options: ToastOptions) => {
-      const id = options.id ?? `toast-${nextId++}`
-      setItems((current) => {
-        const replaced = current.some((item) => item.id === id)
-        const next = replaced
-          ? current.map((item) => (item.id === id ? { ...options, id, leaving: false } : item))
-          : [...current, { ...options, id, leaving: false }]
-        // Over the limit: the oldest showing toasts leave first.
-        const showing = next.filter((item) => !item.leaving)
-        const extra = new Set(showing.slice(0, Math.max(0, showing.length - max)).map((item) => item.id))
-        return next.filter((item) => !extra.has(item.id))
-      })
-      return id
-    },
-    [max],
-  )
-
-  const api = useMemo(() => ({ toast, dismiss }), [toast, dismiss])
+  const { items, api } = useToasts({ max, exit })
   // Newest closest to the edge it appears from.
   const ordered = placement === 'bottom' ? items : [...items].reverse()
 
@@ -216,7 +176,7 @@ export const Toaster = ({
           ]}
         >
           {ordered.map((item) => (
-            <ToastView key={item.id} item={item} placement={placement} duration={duration} onDismiss={dismiss} />
+            <ToastView key={item.id} item={item} placement={placement} duration={duration} onDismiss={api.dismiss} />
           ))}
         </View>
       </View>
