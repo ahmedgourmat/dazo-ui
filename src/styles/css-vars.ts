@@ -20,6 +20,7 @@ import type { DazoShadowStyle } from './style.types'
 //   --dz-shadow-<level>        shadow.md             → --dz-shadow-md
 //   --dz-duration-<name>       motion.duration.fast  → --dz-duration-fast
 //   --dz-easing-<name>         motion.easing.enter   → --dz-easing-enter
+//   --dz-skeleton              the placeholder color of <Skeleton> (border, borderStrong in dark mode)
 //
 // Deprecated names (colors.textPrimary, fontSize.md, …) get no variable: they
 // always equal the name that replaced them.
@@ -68,10 +69,15 @@ export const themeToCssVars = (theme: Theme): Record<string, string> => {
   return vars
 }
 
-const declarations = (theme: Theme): string =>
+/** The theme's variables as CSS declarations (`--dz-color-primary:#171717;…`), without a color-scheme. */
+export const themeDeclarations = (theme: Theme): string =>
   Object.entries(themeToCssVars(theme))
     .map(([name, value]) => `${name}:${value};`)
-    .join('') + `color-scheme:${theme.mode};`
+    .join('') +
+  // In dark mode `border` equals the surfaces it sits on, so placeholders use `borderStrong`.
+  `--dz-skeleton:${theme.mode === 'dark' ? theme.colors.borderStrong : theme.colors.border};`
+
+const declarations = (theme: Theme): string => themeDeclarations(theme) + `color-scheme:${theme.mode};`
 
 /**
  * The style sheet of one ThemeProvider: its variables on `[data-dz-theme="<id>"]`,

@@ -1,5 +1,5 @@
 import { useMemo, type JSX, type Ref } from 'react'
-import { Platform, View } from 'react-native'
+import { View } from 'react-native'
 import { useCommonStyles } from '../../hooks/common.hooks'
 import { useReducedMotion } from '../../hooks/motion'
 import { useTheme } from '../../providers'
@@ -35,7 +35,7 @@ export const Skeleton = ({
   const commonStyles = useCommonStyles(commonProps)
   const wrapper = children !== undefined
   // One pulse for every placeholder in the wrapper, so they move together.
-  const pulse = usePulse(wrapper && loading && Platform.OS !== 'web' && !reduceMotion)
+  const pulse = usePulse(wrapper && loading && !reduceMotion)
   const state = useMemo(() => ({ loading, pulse }), [loading, pulse])
 
   if (wrapper) {

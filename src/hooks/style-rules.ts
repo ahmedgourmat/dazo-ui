@@ -5,7 +5,7 @@ import type { CommonProps } from '../styles/commonStyling.type'
 // common.hooks.ts turns the props into a React Native style, style-props.web.ts
 // into CSS. So iOS, Android and the web accept exactly the same props.
 
-export type StyleKey = Exclude<keyof CommonProps, 'children' | 'scrollable' | 'style'>
+export type StyleKey = Exclude<keyof CommonProps, 'children' | 'scrollable' | 'style' | 'className'>
 
 /**
  * How a style prop becomes a style. A token becomes the theme's value on iOS
