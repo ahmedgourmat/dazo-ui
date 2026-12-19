@@ -1,5 +1,5 @@
-import { useId, useState, type JSX } from 'react'
-import { StyleSheet, Text, TextInput, View, type TextStyle } from 'react-native'
+import { useId, useState, type JSX, type Ref } from 'react'
+import { StyleSheet, Text, TextInput, View, type TextInputProps, type TextStyle } from 'react-native'
 import { splitCommonProps, useCommonStyles } from '../../hooks/common.hooks'
 import { useControllableState } from '../../hooks/controllable'
 import { useTheme } from '../../providers'
@@ -68,8 +68,9 @@ const TextareaBase = ({
       ]}
     >
       <TextInput
-        {...nativeProps}
-        ref={ref}
+        // The shared text field props are a subset of TextInput's; autoComplete is typed as a string.
+        {...(nativeProps as TextInputProps)}
+        ref={ref as Ref<TextInput>}
         multiline
         // The rows of the <textarea> on web, and the minimum lines on Android.
         numberOfLines={rows}

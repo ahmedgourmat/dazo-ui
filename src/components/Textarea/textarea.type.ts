@@ -9,4 +9,6 @@ export interface TextareaProps extends Omit<InputProps, 'multiline' | 'numberOfL
   maxRows?: number
   /** Shows "120 / 280" under the text (or just the length without `maxLength`). */
   showCount?: boolean
+  /** The text's size changed: the field grows with it between `rows` and `maxRows`. */
+  onContentSizeChange?(event: { nativeEvent: { contentSize: { width: number; height: number } } }): void
 }

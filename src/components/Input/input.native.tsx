@@ -1,5 +1,5 @@
-import { useState, type JSX } from 'react'
-import { StyleSheet, TextInput, View, type TextStyle } from 'react-native'
+import { useState, type JSX, type Ref } from 'react'
+import { StyleSheet, TextInput, View, type TextInputProps, type TextStyle } from 'react-native'
 import { splitCommonProps, useCommonStyles } from '../../hooks/common.hooks'
 import type { InputProps } from './input.type'
 import { formFieldProps, useFormField } from '../FormField/form-field.context'
@@ -60,8 +60,9 @@ const InputBase = ({
       {leftIcon ? <View style={styles.leftIcon}>{leftIcon}</View> : null}
 
       <TextInput
-        {...nativeProps}
-        ref={ref}
+        // The shared text field props are a subset of TextInput's; autoComplete is typed as a string.
+        {...(nativeProps as TextInputProps)}
+        ref={ref as Ref<TextInput>}
         // react-native-web puts this on the <input>; React Native's types
         // don't list it, and iOS and Android ignore it.
         {...(invalid ? { 'aria-invalid': true } as object : null)}

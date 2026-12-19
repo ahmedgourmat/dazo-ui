@@ -2,11 +2,13 @@ import { act, fireEvent, screen } from '@testing-library/react'
 import { createElement, forwardRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { lightTheme } from '../../styles/theme'
-import { hexToRgb, renderWithTheme } from '../../test/utils'
+import { hexToRgb, isWeb, renderWithTheme } from '../../test/utils'
 import { Textarea } from './index'
 
-// Records the props each TextInput receives, then renders the real one, so the
-// tests can report a content size (jsdom has no layout to measure).
+// Native: records the props each TextInput receives, then renders the real
+// one, so the tests can report a content size (jsdom has no layout to measure).
+// The web Textarea measures its <textarea> itself; there the tests give it a
+// scrollHeight and change the text, which measures it again.
 const textInputProps = vi.hoisted(() => [] as Record<string, unknown>[])
 vi.mock('react-native', async (importOriginal) => {
   const rn = await importOriginal<typeof import('react-native')>()
@@ -19,12 +21,22 @@ vi.mock('react-native', async (importOriginal) => {
 const lastProps = () => textInputProps[textInputProps.length - 1]
 const field = (placeholder: string) => screen.getByPlaceholderText(placeholder) as HTMLTextAreaElement
 
+let edits = 0
+
 /** Pretend the text now takes `height` pixels, as React Native reports it. */
-const reportContentHeight = (height: number) =>
+const reportContentHeight = (height: number) => {
+  if (isWeb) {
+    const textarea = document.querySelector('textarea') as HTMLTextAreaElement
+    Object.defineProperty(textarea, 'scrollHeight', { configurable: true, get: () => height })
+    Object.defineProperty(textarea, 'clientWidth', { configurable: true, get: () => 200 })
+    fireEvent.change(textarea, { target: { value: `edit ${++edits}` } })
+    return
+  }
   act(() => {
     const onContentSizeChange = lastProps().onContentSizeChange as (event: object) => void
     onContentSizeChange({ nativeEvent: { contentSize: { width: 200, height } } })
   })
+}
 
 describe('Textarea', () => {
   it('is a multiline field (a <textarea> on the web)', () => {
@@ -85,7 +97,7 @@ describe('Textarea', () => {
       renderWithTheme(<Textarea placeholder='Bio' onContentSizeChange={onContentSizeChange} />)
 
       reportContentHeight(48)
-      // react-native-web also reports a size itself when the field mounts.
+      // The field also reports a size itself when it mounts.
       expect(onContentSizeChange).toHaveBeenLastCalledWith({ nativeEvent: { contentSize: { width: 200, height: 48 } } })
     })
   })
@@ -134,7 +146,12 @@ describe('Textarea', () => {
     renderWithTheme(<Textarea placeholder='Bio' marginTop='lg' width={300} testID='bio' />)
 
     expect(getComputedStyle(field('Bio').parentElement as HTMLElement).marginTop).toBe('24px')
-    expect(Object.keys(lastProps())).not.toContain('marginTop')
-    expect(lastProps().testID).toBe('bio')
+    if (isWeb) {
+      expect(field('Bio').style.marginTop).toBe('')
+      expect(field('Bio').getAttribute('data-testid')).toBe('bio')
+    } else {
+      expect(Object.keys(lastProps())).not.toContain('marginTop')
+      expect(lastProps().testID).toBe('bio')
+    }
   })
 })

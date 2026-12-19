@@ -315,7 +315,8 @@ describe('keyboard focus ring (web)', () => {
 /** The CSS rules that match `element` through :focus (not :focus-visible) and draw an outline. */
 const focusRulesWithOutline = (element: Element): string[] => {
   const rules = (list: CSSRuleList): CSSRule[] =>
-    Array.from(list).flatMap((rule) => ('cssRules' in rule ? rules((rule as CSSGroupingRule).cssRules) : [rule]))
+    // Style rules have a (nested) cssRules list too, so check for selectorText first.
+    Array.from(list).flatMap((rule) => ('selectorText' in rule ? [rule] : 'cssRules' in rule ? rules((rule as CSSGroupingRule).cssRules) : []))
   return Array.from(document.styleSheets)
     .flatMap((sheet) => rules(sheet.cssRules))
     .filter((rule): rule is CSSStyleRule => 'selectorText' in rule)
