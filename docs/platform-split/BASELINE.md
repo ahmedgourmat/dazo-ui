@@ -50,3 +50,23 @@ From `node scripts/check-platform-builds.js --report`:
 
 - **Linux references (the committed ones): not made yet.** `pnpm --filter visual test:visual:update` failed twice in Phase 0 on this machine: first the Playwright image download broke off, then `pnpm install` inside the container crashed with I/O errors and the Docker daemon stopped responding. The alternative is the **Update screenshots** workflow on the pushed `platform-split` branch; its PNGs go in `apps/visual/tests/__screenshots__`.
 - **Local Windows references:** the git-ignored `apps/visual/tests/__screenshots__/win32` folder (made 2026-11-27). The Phase 0 tree matches it: **26 of 26 pass**. Until the Linux references are committed, every phase is compared against this folder. Don't regenerate it before Phase 6.
+
+## Result (Phase 6, 3.0.0)
+
+Measured on 2026-12-20 with the same size-limit `app:` entries, now without a
+`react-native` alias (a web app needs none, and the bundle would fail if the
+web build still loaded React Native). Brotli, React and react-dom included.
+
+| App | Phase 0 | 3.0.0 | Change |
+|---|---|---|---|
+| React + react-dom (the floor) | 50.8 kB | 50.8 kB | — |
+| ThemeProvider + Button | 77.8 kB | 56.6 kB | −21.2 kB (−27%) |
+| ThemeProvider + every export | 121.7 kB | 84.2 kB | −37.5 kB (−31%) |
+
+ThemeProvider + Button now adds 5.8 kB to React, against 27 kB before: the
+Phase 6 target (below 77.8 kB, about 55 kB realistic) is met.
+
+The `web:` entries, which leave peers out, grew: their styling used to be
+react-native-web's (a peer, so not counted) and is now dazo-ui's own CSS.
+`web: whole library` is 33.6 kB. The `native:` entries are unchanged.
+

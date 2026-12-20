@@ -6,6 +6,71 @@ All notable changes to dazo-ui are listed here. The format follows
 
 ## [Unreleased]
 
+## [3.0.0] - Unreleased
+
+The web components are rebuilt as plain HTML and CSS: the web build never
+loads `react-native` or `react-native-web`. iOS and Android are unchanged.
+[MIGRATION.md](https://github.com/ahmedgourmat/dazo-ui/blob/main/MIGRATION.md)
+has the steps.
+
+### Breaking
+
+- Web apps install `dazo-ui` alone, with no `react-native` alias and no
+  bundler setup. `react-native` is an optional peer dependency (iOS and
+  Android only); `react-native-web` and `next` are no longer peer dependencies.
+- Public `style` props use dazo-ui's own types (`DazoStyleProp<DazoViewStyle>`,
+  `DazoStyleProp<DazoTextStyle>`) instead of React Native's, and `ref` props
+  are typed `HostHandle`, `ScrollHandle` or `TextFieldHandle`. The ref is still
+  the platform's element: a React Native view on iOS and Android, the DOM
+  element on the web.
+- `Input` and `Textarea` take `TextFieldProps`, the text field props that work
+  on every platform, instead of every React Native `TextInput` prop. Props for
+  one platform only (`textContentType`, `clearButtonMode`, `selection`, …) are
+  gone.
+- The web DOM changes completely: react-native-web's `r-…` classes are gone;
+  components use `dz-` classes and the theme's CSS variables. The page no
+  longer gets react-native-web's reset (`body { margin: 0 }`).
+
+### Added
+
+- Theme tokens as CSS variables on the web (`--dz-color-primary`,
+  `--dz-space-4`, …), sent by `ThemeProvider` with the server-rendered HTML,
+  light and dark, so nothing flashes. The names are listed in MIGRATION.md.
+- `className` on every component that takes the style props (web only).
+- `'use client'` on components, providers and contexts, so React Server
+  Components can import dazo-ui.
+- Exported types: `HostHandle`, `ScrollHandle`, `TextFieldHandle`,
+  `TextFieldProps`, `KeyboardType`, `ReturnKeyType`, the `Dazo…` style types
+  and `InputProps`.
+- A scrollable `Container`'s ref has React Native's `scrollTo({ x, y, animated })`
+  and `scrollToEnd()` on the web too.
+
+### Changed
+
+- Web apps are much smaller: a page with `ThemeProvider` and a `Button` goes
+  from 77.8 kB to 56.6 kB with React and react-dom (minified and brotli), the
+  whole library from 121.7 kB to 84.2 kB.
+- Hover, pressed and keyboard focus are CSS (`:hover`, `:active`,
+  `:focus-visible`) on the web.
+- Popovers, menus and tooltips follow the page's `dir="rtl"` when they flip
+  sides. Table is announced as a table, with rows, column headers and cells.
+- Select without an `OverlayHost` opens its options in a modal dialog of its
+  own on the web (React Native's `Modal` on iOS and Android, as before).
+
+### Deprecated
+
+- `dazo-ui/server` (`getStyleElement`, `getStyleSheet`) and `dazo-ui/next`
+  (`DazoStyles`): the components send their CSS themselves, so these add
+  nothing; remove them.
+
+### Fixed
+
+- An icon that inherits its color (`<Text color='inherit'>`) in a Button now
+  takes the button's text color, so it shows in dark mode.
+- DatePicker's Clear button no longer also opens the browser's calendar.
+
+## [2.4.1] - 2026-12-10
+
 ### Fixed
 
 - Web apps no longer download React Native's `Animated` (about 31 kB, minified and brotli) through
@@ -312,7 +377,9 @@ one changes both. They will be removed in a future major version.
   plus `useTheme`, `lightTheme` and `darkTheme`.
 - Style props (`padding="md"`, `backgroundColor="primary"`, …) that resolve theme tokens.
 
-[Unreleased]: https://github.com/ahmedgourmat/dazo-ui/compare/v2.4.0...HEAD
+[Unreleased]: https://github.com/ahmedgourmat/dazo-ui/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/ahmedgourmat/dazo-ui/compare/v2.4.1...v3.0.0
+[2.4.1]: https://github.com/ahmedgourmat/dazo-ui/compare/v2.4.0...v2.4.1
 [2.4.0]: https://github.com/ahmedgourmat/dazo-ui/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/ahmedgourmat/dazo-ui/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/ahmedgourmat/dazo-ui/compare/v2.1.0...v2.2.0
