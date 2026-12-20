@@ -1,6 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { useState, type ComponentProps } from 'react'
-import { Platform } from 'react-native'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ThemeProvider } from '../../providers'
 import { lightTheme } from '../../styles/theme'
@@ -269,12 +268,8 @@ describe('FileInput', () => {
   })
 
   describe.runIf(!isWeb)('on iOS and Android (#40)', () => {
-    const originalOS = Platform.OS
-    const setOS = (os: string) => Object.defineProperty(Platform, 'OS', { value: os, configurable: true })
-    afterEach(() => setOS(originalOS))
 
     it('explains how to add a picker when none is given', () => {
-      setOS('ios')
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
       renderWithTheme(<FileInput placeholder='Pick' />)
 
@@ -284,7 +279,6 @@ describe('FileInput', () => {
     })
 
     it('picks files with expoDocumentPicker', async () => {
-      setOS('android')
       const DocumentPicker = fakeDocumentPicker({
         canceled: false,
         assets: [{ name: 'scan.pdf', uri: 'file:///cache/scan.pdf', size: 42, mimeType: 'application/pdf' }],
