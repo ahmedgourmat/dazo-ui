@@ -21,21 +21,6 @@ const config: StorybookConfig = {
     getAbsolutePath('@storybook/addon-onboarding'),
   ],
   framework: getAbsolutePath('@storybook/react-vite'),
-  viteFinal: async (config) => {
-    config.resolve = {
-      ...config.resolve,
-      alias: {
-        ...(config.resolve?.alias as object ?? {}),
-        'react-native': 'react-native-web',
-      },
-      extensions: [
-        '.web.tsx', '.web.ts',
-        '.tsx', '.ts',
-        '.jsx', '.js',
-      ],
-    }
-    return config
-  },
 }
 
 export default config
