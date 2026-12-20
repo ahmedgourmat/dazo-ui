@@ -4,7 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
-const PLATFORM_SPLIT = 'warn'
+const PLATFORM_SPLIT = 'error'
 const TESTS = ['**/*.test.{ts,tsx}', 'test/**', '*.config.ts']
 const NO_REACT_NATIVE = ['react-native', 'react-native-web'].map((name) => ({
   name,
@@ -32,7 +32,7 @@ export default defineConfig([
     languageOptions: { globals: globals.node },
   },
   // Platform split (docs/platform-split): web files never load React Native, and
-  // only web files touch the DOM. 'warn' while components move; 'error' in Phase 6.
+  // only web files touch the DOM.
   {
     files: ['**/*.{ts,tsx}'],
     ignores: [...TESTS, '**/*.native.{ts,tsx}'],
