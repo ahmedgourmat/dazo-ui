@@ -1,6 +1,6 @@
 {
   "name": "dazo-ui",
-  "version": "2.4.1",
+  "version": "3.0.0",
   "description": "Minimal, theme-aware UI components for React Native and the web, from one API.",
   "license": "MIT",
   "author": "ahmedgourmat (https://github.com/ahmedgourmat)",
@@ -15,7 +15,6 @@
   },
   "keywords": [
     "react-native",
-    "react-native-web",
     "react",
     "expo",
     "ui",
@@ -33,7 +32,8 @@
   "sideEffects": false,
   "files": [
     "dist",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "MIGRATION.md"
   ],
   "main": "./dist/web/index.cjs",
   "module": "./dist/web/index.js",
@@ -169,20 +169,15 @@
     "size": "size-limit"
   },
   "peerDependencies": {
-    "next": ">=13.4.0",
     "react": ">=19.0.0",
     "react-dom": ">=19.0.0",
-    "react-native": ">=0.81.5",
-    "react-native-web": ">=0.19.0"
+    "react-native": ">=0.81.5"
   },
   "peerDependenciesMeta": {
-    "next": {
-      "optional": true
-    },
     "react-dom": {
       "optional": true
     },
-    "react-native-web": {
+    "react-native": {
       "optional": true
     }
   },
