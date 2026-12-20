@@ -13,14 +13,18 @@ let lastHidden = 0
 /** Shows or hides after a wait; a new call replaces the pending one. */
 const useSchedule = (setOpen: (open: boolean) => void) => {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  useEffect(() => () => clearTimeout(timer.current), [])
+  // React Native's clearTimeout takes no undefined, so check first.
+  const cancel = useCallback(() => {
+    if (timer.current !== undefined) clearTimeout(timer.current)
+  }, [])
+  useEffect(() => cancel, [cancel])
   return useCallback(
     (next: boolean, wait: number) => {
-      clearTimeout(timer.current)
+      cancel()
       if (wait <= 0) setOpen(next)
       else timer.current = setTimeout(() => setOpen(next), wait)
     },
-    [setOpen],
+    [cancel, setOpen],
   )
 }
 
