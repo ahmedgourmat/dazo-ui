@@ -6,7 +6,7 @@ All notable changes to dazo-ui are listed here. The format follows
 
 ## [Unreleased]
 
-## [3.0.0] - Unreleased
+## [3.0.0] - 2026-12-20
 
 The web components are rebuilt as plain HTML and CSS: the web build never
 loads `react-native` or `react-native-web`. iOS and Android are unchanged.
@@ -269,17 +269,17 @@ look, design tokens, accessibility built in, and a much smaller package. See
 These names still work and always equal their replacements; overriding either
 one changes both. They will be removed in a future major version.
 
-| Deprecated | Use instead |
-|---|---|
-| `colors.backgroundSurface` | `colors.surface` |
-| `colors.backgroundSunken` | `colors.surfaceMuted` |
-| `colors.textPrimary` | `colors.foreground` |
-| `colors.textSecondary` | `colors.foregroundMuted` |
-| `colors.textDisabled` | `colors.foregroundSubtle` |
-| `colors.textInverse` | `colors.primaryForeground` |
-| `colors.primaryLight`, `colors.primaryDark` | `colors.primary` |
-| `fontSize.md` | `fontSize.base` |
-| `fontSize.xxl` | `fontSize['2xl']` |
+| Deprecated                                  | Use instead                |
+| ------------------------------------------- | -------------------------- |
+| `colors.backgroundSurface`                  | `colors.surface`           |
+| `colors.backgroundSunken`                   | `colors.surfaceMuted`      |
+| `colors.textPrimary`                        | `colors.foreground`        |
+| `colors.textSecondary`                      | `colors.foregroundMuted`   |
+| `colors.textDisabled`                       | `colors.foregroundSubtle`  |
+| `colors.textInverse`                        | `colors.primaryForeground` |
+| `colors.primaryLight`, `colors.primaryDark` | `colors.primary`           |
+| `fontSize.md`                               | `fontSize.base`            |
+| `fontSize.xxl`                              | `fontSize['2xl']`          |
 
 ### Added
 
@@ -339,8 +339,8 @@ one changes both. They will be removed in a future major version.
 
 1. **If you used `Icon`:** import icons from your icon library directly and pass them to `leftIcon`, `rightIcon` or `icon`:
    ```tsx
-   import { Plus } from 'lucide-react-native' // or lucide-react on web, or any other icon library
-   <Button label="Add" leftIcon={<Plus size={16} />} />
+   import { Plus } from "lucide-react-native"; // or lucide-react on web, or any other icon library
+   <Button label="Add" leftIcon={<Plus size={16} />} />;
    ```
    You can then remove `react-native-svg` and the Lucide packages if nothing else uses them.
 2. **If you deep-imported files** (`dazo-ui/components/...`): import from `dazo-ui` instead.
