@@ -42,7 +42,10 @@ add nothing: `getStyleSheet()` returns an empty sheet, `getStyleElement()` and
 `<DazoStyles />` render nothing.
 
 In the Next.js App Router, components and providers are marked `'use client'`,
-so you can import them from Server Components.
+so you can import them from Server Components. There, use the separate names
+of the compound components (`TabsList`, `TabsTab`, `TabsPanel`,
+`AccordionItem`, `MenuItem`, `MenuSeparator`): a Server Component can't read
+`Tabs.List` from a client module. The dotted names work everywhere else.
 
 ## 3. Style and ref types
 

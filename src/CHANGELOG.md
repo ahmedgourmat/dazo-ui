@@ -38,7 +38,9 @@ has the steps.
   light and dark, so nothing flashes. The names are listed in MIGRATION.md.
 - `className` on every component that takes the style props (web only).
 - `'use client'` on components, providers and contexts, so React Server
-  Components can import dazo-ui.
+  Components can import dazo-ui (checked with a Next.js 16 App Router build).
+  In Server Components, use `TabsList`, `TabsTab`, `TabsPanel`,
+  `AccordionItem`, `MenuItem` and `MenuSeparator` instead of the dotted names.
 - Exported types: `HostHandle`, `ScrollHandle`, `TextFieldHandle`,
   `TextFieldProps`, `KeyboardType`, `ReturnKeyType`, the `Dazo…` style types
   and `InputProps`.

@@ -85,7 +85,7 @@ npm install dazo-ui
 
 That's all: no alias and no bundler setup. Bundlers pick dazo-ui's web build through its package exports, and it doesn't use react-native or react-native-web. The components render plain HTML styled with CSS variables, and send their CSS themselves with React 19's `<style precedence>`, so server-rendered pages (Next.js App Router and Pages Router, Remix, any `renderToString` or streaming server) arrive styled, with no flash.
 
-In the Next.js App Router, import components from Server Components as usual: every component and provider is marked `'use client'`.
+In the Next.js App Router, import components from Server Components as usual: every component and provider is marked `'use client'`. There, use the separate names of the compound components (`TabsList`, `TabsTab`, `TabsPanel`, `AccordionItem`, `MenuItem`, `MenuSeparator`): a Server Component can't read `Tabs.List` from a client module. The dotted names work everywhere else.
 
 `dazo-ui/server` (`getStyleElement`, `getStyleSheet`) and `dazo-ui/next` (`<DazoStyles />`) are kept so 2.x apps still build, but they add nothing since 3.0; remove them. See [MIGRATION.md](https://github.com/ahmedgourmat/dazo-ui/blob/main/MIGRATION.md).
 
