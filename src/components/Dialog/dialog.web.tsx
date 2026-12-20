@@ -1,3 +1,5 @@
+'use client'
+
 import { useCallback, useId, useRef, type JSX, type Ref } from 'react'
 import { useReducedMotion } from '../../hooks/motion'
 import { useStyleProps } from '../../hooks/style-props.web'

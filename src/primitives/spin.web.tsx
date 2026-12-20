@@ -1,3 +1,5 @@
+'use client'
+
 import type { JSX } from 'react'
 import { BaseCss, Css } from '../styles/css.web'
 

@@ -1,3 +1,5 @@
+'use client'
+
 import { useMemo, type JSX, type Ref } from 'react'
 import { useControllableState } from '../../hooks/controllable'
 import { useReducedMotion } from '../../hooks/motion'

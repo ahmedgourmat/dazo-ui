@@ -1,3 +1,5 @@
+'use client'
+
 import type { JSX } from 'react'
 import { useStyleProps, splitCommonProps } from '../../hooks/style-props.web'
 import { mergeCss, toCss, type StyleInput } from '../../styles/css.web'

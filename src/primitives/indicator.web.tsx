@@ -1,3 +1,5 @@
+'use client'
+
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type JSX } from 'react'
 import { BOX, Css, cx, mergeCss, toCss, type StyleInput } from '../styles/css.web'
 

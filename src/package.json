@@ -165,7 +165,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check:package": "publint --strict && attw --pack . && node scripts/check-web-imports.js",
-    "check:platform": "node scripts/check-platform-builds.js --allow-react-native",
+    "check:platform": "node scripts/check-platform-builds.js",
     "size": "size-limit"
   },
   "peerDependencies": {

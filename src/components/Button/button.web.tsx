@@ -1,3 +1,5 @@
+'use client'
+
 import type { JSX, ReactNode, Ref } from 'react'
 import { usePress } from '../../hooks/press.web'
 import { splitCommonProps, useStyleProps } from '../../hooks/style-props.web'

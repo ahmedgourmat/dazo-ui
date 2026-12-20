@@ -1,3 +1,5 @@
+'use client'
+
 import { createContext, useId, useMemo, type Context } from 'react'
 import { useControllableState } from '../../hooks/controllable'
 import type { AccordionProps } from './accordion.type'

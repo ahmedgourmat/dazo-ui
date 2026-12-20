@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect, useLayoutEffect, useRef, useState, type JSX, type Ref } from 'react'
 import { useReducedMotion } from '../../hooks/motion'
 import { activateKeys } from '../../hooks/press.web'

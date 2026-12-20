@@ -19,6 +19,8 @@ One row per library source file in `src/` (tests, `src/test`, `src/scripts` and 
 
 **Phase 1 (done):** rows marked `done` changed in Phase 1; rows added in Phase 1 are at the end of the table.
 
+**Phase 5 (done):** dazo-ui/server and dazo-ui/next are deprecated no-ops; components, providers and the modules that create a context start with `'use client'`; the navigation subpath was already shared.
+
 **Phases 2 to 4 (done):** every component is split. A row's file column shows what the file became (`foo.native.tsx + foo.web.tsx`); files added in these phases are at the very end, with "—" as their kind today. Web-only files (`*.web.ts` with no twin, like the style sheets) are imported only by web files; `check-platform-builds.js` checks that.
 
 **Phase** is when the row changes: 1 foundations (types, renames, theme, hooks), 2 display, 3 form controls (and `primitives/`, used by Accordion, Tabs and SegmentedControl), 4 overlays, 5 subpaths, — nothing to do.
@@ -190,7 +192,7 @@ One row per library source file in `src/` (tests, `src/test`, `src/scripts` and 
 | `hooks/motion.native.ts` | Native (pair) | Native (pair) | done | Phase 1: `motion.web.ts` reads `prefers-reduced-motion` with matchMedia. |
 | `hooks/roving-focus.native.ts` | Native (pair) | Native (pair) | done | Renamed from `roving-focus.ts` in Phase 1; its shared types moved to a `.type.ts` file where the `.web` half needed them. |
 | `hooks/roving-focus.web.ts` | Web | Split | done | Web half; follows the nearest `dir` (Phase 1). |
-| `index.ts` | Shared | Shared | 5 | Public entry: re-exports only. |
+| `index.ts` | Shared | Shared | done | Public entry: re-exports only. |
 | `navigation/index.ts` | Shared | Shared | done | Phase 1: the system font moved to the `system-font` pair. |
 | `primitives/collapse.native.tsx` | Native (pair) | Native (pair) | done | Renamed from `collapse.tsx` in Phase 1; its shared types moved to a `.type.ts` file where the `.web` half needed them. |
 | `primitives/collapse.web.tsx` | Web | Split | done | Web half; still renders `View`: rewrite with HTML and CSS. |
@@ -200,8 +202,8 @@ One row per library source file in `src/` (tests, `src/test`, `src/scripts` and 
 | `providers/Theme/mergeTheme.ts` | Shared | Shared | — | No react-native and no DOM. |
 | `providers/Theme/Theme.context.tsx` | Shared | Shared | — | No react-native and no DOM. |
 | `providers/Theme/Theme.provider.native.tsx` | Native (pair) | Native (pair) | done | Phase 1: the theme logic moved to `Theme.logic.ts`; `Theme.provider.web.tsx` also renders the CSS variables. |
-| `server/index.tsx` | Shared | Shared | 5 | Reads react-native-web's collected CSS through `StyleSheet`; becomes a `@deprecated` no-op (Phase 5). |
-| `server/next.tsx` | Shared | Shared | 5 | Calls `getStyleSheet()`; becomes a `@deprecated` no-op (Phase 5). |
+| `server/index.tsx` | Shared | Shared | done | Reads react-native-web's collected CSS through `StyleSheet`; becomes a `@deprecated` no-op (Phase 5). |
+| `server/next.tsx` | Shared | Shared | done | Calls `getStyleSheet()`; becomes a `@deprecated` no-op (Phase 5). |
 | `styles/color.ts` | Shared | Shared | — | No react-native and no DOM. |
 | `styles/commonStyling.type.ts` | Shared | Shared | done | React Native types replaced by the Dazo types in Phase 1. |
 | `styles/index.ts` | Shared | Shared | — | Re-exports only. |

@@ -1,3 +1,5 @@
+'use client'
+
 import { useMemo, type JSX } from 'react'
 import { useColorScheme } from '../../hooks/color-scheme'
 import { ThemeContext } from './Theme.context'

@@ -1,3 +1,5 @@
+'use client'
+
 import { useMemo, type JSX, type Ref } from 'react'
 import { useStyleProps } from '../../hooks/style-props.web'
 import { useTheme } from '../../providers'

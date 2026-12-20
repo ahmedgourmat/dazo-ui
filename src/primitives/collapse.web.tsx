@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect, useRef, useState, type JSX } from 'react'
 import { BOX, Css } from '../styles/css.web'
 import type { CollapseProps } from './collapse.type'

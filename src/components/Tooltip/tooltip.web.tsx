@@ -1,3 +1,5 @@
+'use client'
+
 import type { JSX } from 'react'
 import { Css, TEXT, toCss } from '../../styles/css.web'
 import { FloatingContent } from '../Popover/floating-content'

@@ -1,3 +1,5 @@
+'use client'
+
 import { useCallback, useId, useLayoutEffect, useRef, useState, type CSSProperties, type JSX } from 'react'
 import { useControllableState } from '../../hooks/controllable'
 import { splitCommonProps, useStyleProps } from '../../hooks/style-props.web'

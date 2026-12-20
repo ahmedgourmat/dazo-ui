@@ -1,3 +1,5 @@
+'use client'
+
 import { useCallback, useEffect, useId, useRef, useState, type JSX, type Ref } from 'react'
 import { VALUE_SIZE } from '../../hooks/field-size'
 import { useStyleProps } from '../../hooks/style-props.web'

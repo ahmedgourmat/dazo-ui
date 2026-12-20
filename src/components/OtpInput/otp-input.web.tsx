@@ -1,3 +1,5 @@
+'use client'
+
 import { useState, type JSX, type Ref, type SyntheticEvent } from 'react'
 import { useControllableState } from '../../hooks/controllable'
 import { splitCommonProps, useStyleProps } from '../../hooks/style-props.web'

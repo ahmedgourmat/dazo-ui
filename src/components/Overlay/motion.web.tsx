@@ -1,3 +1,5 @@
+'use client'
+
 import type { HTMLAttributes, JSX, ReactNode, Ref } from 'react'
 import { BOX, Css, mergeCss, toCss, type StyleInput } from '../../styles/css.web'
 import type { MotionFrom } from './motion.type'

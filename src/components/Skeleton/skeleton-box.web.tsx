@@ -1,3 +1,5 @@
+'use client'
+
 import type { JSX, ReactNode, Ref } from 'react'
 import { BaseCss, Css, cx, mergeCss, toCss, type StyleInput } from '../../styles/css.web'
 import { PULSE } from './skeleton.context'

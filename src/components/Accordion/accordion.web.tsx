@@ -1,3 +1,5 @@
+'use client'
+
 import { useContext, type JSX, type Ref } from 'react'
 import { useReducedMotion } from '../../hooks/motion'
 import { splitCommonProps, useStyleProps } from '../../hooks/style-props.web'

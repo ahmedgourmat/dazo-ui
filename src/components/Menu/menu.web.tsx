@@ -1,3 +1,5 @@
+'use client'
+
 import { useCallback, useId, useMemo, useRef, type JSX } from 'react'
 import { useControllableState } from '../../hooks/controllable'
 import { activateKeys } from '../../hooks/press.web'

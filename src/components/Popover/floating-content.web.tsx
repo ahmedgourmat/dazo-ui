@@ -1,3 +1,5 @@
+'use client'
+
 import { useCallback, useEffect, useRef, useState, type JSX, type ReactNode, type Ref, type RefObject } from 'react'
 import { isRightToLeft } from '../../hooks/direction'
 import { useReducedMotion } from '../../hooks/motion'

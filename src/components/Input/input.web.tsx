@@ -1,3 +1,5 @@
+'use client'
+
 import { useCallback, useRef, type ChangeEvent, type CSSProperties, type JSX } from 'react'
 import { splitCommonProps, useStyleProps } from '../../hooks/style-props.web'
 import { useTheme } from '../../providers'

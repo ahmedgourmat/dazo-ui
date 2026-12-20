@@ -1,3 +1,5 @@
+'use client'
+
 import type { JSX } from 'react'
 import { BOX, Css, TEXT } from '../../styles/css.web'
 import type { Tone } from '../../styles/color'

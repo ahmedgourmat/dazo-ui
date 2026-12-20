@@ -1,3 +1,5 @@
+'use client'
+
 import { useId, useRef, useState, type ChangeEvent, type JSX, type Ref } from 'react'
 import { useControllableState } from '../../hooks/controllable'
 import { VALUE_SIZE } from '../../hooks/field-size'

@@ -1,3 +1,5 @@
+'use client'
+
 import { useCallback, useMemo, useState, type JSX, type ReactNode } from 'react'
 import { BOX, BaseCss, Css, toCss } from '../../styles/css.web'
 import type { DazoStyleProp, DazoViewStyle } from '../../styles/style.types'

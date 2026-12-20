@@ -1,3 +1,5 @@
+'use client'
+
 import { useId, useLayoutEffect, useRef, useState, type JSX, type MouseEvent, type Ref } from 'react'
 import { VALUE_SIZE } from '../../hooks/field-size'
 import { splitCommonProps, useStyleProps } from '../../hooks/style-props.web'

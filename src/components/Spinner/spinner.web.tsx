@@ -1,3 +1,5 @@
+'use client'
+
 import type { JSX, Ref } from 'react'
 import { splitCommonProps, useStyleProps } from '../../hooks/style-props.web'
 import { Spin } from '../../primitives/spin.web'

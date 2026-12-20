@@ -1,3 +1,5 @@
+'use client'
+
 import type { CSSProperties, JSX, Ref } from 'react'
 import { useControllableState } from '../../hooks/controllable'
 import { activateKeys } from '../../hooks/press.web'

@@ -1,3 +1,5 @@
+'use client'
+
 import { useContext, type ReactNode, type ReactPortal } from 'react'
 import { createPortal } from 'react-dom'
 import { ThemeScopeContext } from '../../providers/Theme/Theme.scope'

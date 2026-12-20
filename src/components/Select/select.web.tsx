@@ -1,3 +1,5 @@
+'use client'
+
 import { useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type JSX, type KeyboardEvent, type Ref } from 'react'
 import { createPortal } from 'react-dom'
 import { useControllableState } from '../../hooks/controllable'
