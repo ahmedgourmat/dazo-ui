@@ -18,8 +18,8 @@ const extensions = {
 type Platform = keyof typeof extensions
 type Format = 'es' | 'cjs'
 
-// dazo-ui/server and dazo-ui/next only make sense on the web (server rendering
-// through react-native-web), so the native builds leave them out.
+// dazo-ui/server and dazo-ui/next are web subpaths (deprecated no-ops since 3.0,
+// kept so apps that import them still build), so the native builds leave them out.
 // dazo-ui/navigation (React Navigation themes) is for every platform.
 const inputs = {
   native: { index: 'index.ts', 'navigation/index': 'navigation/index.ts' },
@@ -35,11 +35,13 @@ const build = (platform: Platform, format: Format, types = false): RolldownOptio
   input: { ...inputs[platform] },
   platform: 'neutral',
   external,
-  // dazo-ui/next starts with 'use client' so Next.js runs it on the client side of
-  // the tree. Rolldown keeps the directive (one output file per module) but warns
-  // that bundling could drop it; that warning is expected for this one file.
+  // Components, providers and the modules that create a React context start
+  // with 'use client', so React Server Components (Next.js App Router) can
+  // import dazo-ui: those modules run on the client side of the tree.
+  // preserveModules keeps every directive in its own output file; Rolldown
+  // still warns that bundling could drop one, which can't happen here.
   onLog(level, log, handler) {
-    if (log.code === 'MODULE_LEVEL_DIRECTIVE' && /server[\\/]next\.tsx$/.test(log.id ?? '')) return
+    if (log.code === 'MODULE_LEVEL_DIRECTIVE' && log.message.includes('use client')) return
     handler(level, log)
   },
   resolve: { extensions: [...extensions[platform]] },

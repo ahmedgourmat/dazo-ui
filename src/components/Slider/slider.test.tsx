@@ -1,7 +1,7 @@
 import { act, fireEvent, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { accessibilityProblems, renderWithTheme } from '../../test/utils'
+import { accessibilityProblems, isWeb, renderWithTheme } from '../../test/utils'
 import { FormField } from '../FormField'
 import { Skeleton } from '../Skeleton'
 import { Slider } from './index'
@@ -140,7 +140,8 @@ describe('Slider', () => {
     expect(now(slider('Live'))).toBe(22)
   })
 
-  it('right to left: the left arrow increases', () => {
+  // Web: the direction comes from the page. iOS and Android follow I18nManager, set for the whole app.
+  it.runIf(isWeb)('right to left: the left arrow increases', () => {
     renderWithTheme(<Slider accessibilityLabel='A' defaultValue={50} />)
     slider('A').style.direction = 'rtl'
 
@@ -174,8 +175,11 @@ describe('Slider', () => {
     )
 
     const thumb = slider('Budget')
-    expect(thumb.getAttribute('aria-describedby')).toBeTruthy()
-    expect(document.getElementById(thumb.getAttribute('aria-describedby') ?? '')?.textContent).toBe('Too low')
+    // iOS and Android read the error as the accessibility hint instead.
+    if (isWeb) {
+      expect(thumb.getAttribute('aria-describedby')).toBeTruthy()
+      expect(document.getElementById(thumb.getAttribute('aria-describedby') ?? '')?.textContent).toBe('Too low')
+    }
     expect(thumb.getAttribute('aria-disabled')).toBe('true')
   })
 

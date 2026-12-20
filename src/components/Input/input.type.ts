@@ -1,12 +1,11 @@
 import type { ReactNode, Ref } from 'react'
 import type { CommonProps } from '../../styles/commonStyling.type'
-import type { StyleProp, TextInputProps, TextStyle, ViewStyle, TextInput } from 'react-native'
+import type { DazoStyleProp, DazoTextStyle, DazoViewStyle } from '../../styles/style.types'
+import type { TextFieldHandle, TextFieldProps } from './text-field.type'
 
-type NativeInputProps = Omit<TextInputProps, 'style' | 'value' | 'onChangeText'>
-
-export interface InputProps extends Omit<CommonProps, 'children' | 'scrollable' | 'style'>, NativeInputProps {
-  /** The TextInput itself, so you can focus() it, e.g. to move to the next field. */
-  ref?: Ref<TextInput>
+export interface InputProps extends Omit<CommonProps, 'children' | 'scrollable' | 'style'>, TextFieldProps {
+  /** The text field itself (the <input> on the web), so you can focus() it, e.g. to move to the next field. */
+  ref?: Ref<TextFieldHandle>
   value?: string
   onChangeText?: (text: string) => void
   /** outline: bordered (default). solid: filled, with a bottom edge. ghost: no edge. */
@@ -17,7 +16,7 @@ export interface InputProps extends Omit<CommonProps, 'children' | 'scrollable' 
   invalid?: boolean
   leftIcon?: ReactNode
   rightIcon?: ReactNode
-  style?: StyleProp<ViewStyle>
+  style?: DazoStyleProp<DazoViewStyle>
   textColor?: string
-  inputStyle?: StyleProp<TextStyle>
+  inputStyle?: DazoStyleProp<DazoTextStyle>
 }

@@ -1,7 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { lightTheme } from '../../styles/theme'
-import { hexToRgb, isDisabled, renderWithTheme } from '../../test/utils'
+import { hexToRgb, isDisabled, renderWithTheme, isWeb } from '../../test/utils'
 import { Checkbox } from './index'
 
 describe('Checkbox', () => {
@@ -25,7 +25,8 @@ describe('Checkbox', () => {
     expect(isDisabled(screen.getByRole('checkbox', { name: 'Terms' }))).toBe(true)
   })
 
-  it('toggles with the Space key', () => {
+  // Web only: iOS and Android have no Space key; screen readers activate the control.
+  it.runIf(isWeb)('toggles with the Space key', () => {
     const onChange = vi.fn()
     renderWithTheme(<Checkbox label='Terms' onChange={onChange} />)
 

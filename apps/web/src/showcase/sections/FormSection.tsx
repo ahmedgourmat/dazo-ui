@@ -1,4 +1,4 @@
-import { Checkbox, FileInput, Input, RadioGroup, Select, Text } from 'dazo-ui'
+import { Checkbox, FileInput, Input, RadioGroup, Select, Text, Textarea } from 'dazo-ui'
 import { useState } from 'react'
 import { ShowcaseSection } from '../components/ShowcaseSection'
 
@@ -43,13 +43,12 @@ export const FormSection = () => {
         marginBottom='sm'
       />
 
-      <Input
+      <Textarea
         placeholder='Write quick notes...'
         variant='ghost'
         value={notes}
         onChangeText={setNotes}
-        multiline
-        numberOfLines={3}
+        rows={3}
         marginBottom='md'
       />
 

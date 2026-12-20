@@ -1,11 +1,11 @@
 import type { Ref } from 'react'
-import type { StyleProp, View, ViewStyle } from 'react-native'
 import type { CommonProps } from '../../styles/commonStyling.type'
 import type { ControlSize } from '../../styles/tokens'
+import type { DazoStyleProp, DazoViewStyle, HostHandle } from '../../styles/style.types'
 
 interface SliderBaseProps extends Omit<CommonProps, 'children' | 'scrollable' | 'style'> {
   /** The view around the label and the track. */
-  ref?: Ref<View>
+  ref?: Ref<HostHandle>
   testID?: string
   /** The lowest value. Default 0. */
   min?: number
@@ -26,7 +26,7 @@ interface SliderBaseProps extends Omit<CommonProps, 'children' | 'scrollable' | 
   formatValue?: (value: number) => string
   /** The name screen readers use when there is no `label`. */
   accessibilityLabel?: string
-  style?: StyleProp<ViewStyle>
+  style?: DazoStyleProp<DazoViewStyle>
 }
 
 export interface SliderSingleProps extends SliderBaseProps {

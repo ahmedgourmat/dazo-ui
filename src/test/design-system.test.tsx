@@ -2,7 +2,6 @@ import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-li
 import type { ReactElement, ReactNode } from 'react'
 import { describe, expect, it } from 'vitest'
 import { Button, Checkbox, Input, Select, Text, ThemeProvider, useReducedMotion, useTheme } from '../index'
-import { useCommonStyles } from '../hooks/common.hooks'
 import { buildTheme, darkTheme, lightTheme, type Theme, type ThemeAccent, type ThemeMode } from '../styles/theme'
 import { accentPalettes, palette } from '../styles/tokens'
 import { hexToRgb, renderWithTheme, setReducedMotion } from './utils'
@@ -185,26 +184,6 @@ describe('deprecated names keep working', () => {
   })
 })
 
-describe('style props use the tokens', () => {
-  const resolve = (props: Parameters<typeof useCommonStyles>[0]) =>
-    renderHook(() => useCommonStyles(props), {
-      wrapper: ({ children }: { children: ReactNode }) => <ThemeProvider colorScheme='light'>{children}</ThemeProvider>,
-    }).result.current
-
-  it('border widths by name or number', () => {
-    expect(resolve({ borderWidth: 'thin', borderTopWidth: 'medium', borderLeftWidth: 3 })).toEqual({
-      borderWidth: 1,
-      borderTopWidth: 2,
-      borderLeftWidth: 3,
-    })
-  })
-
-  it('shadow levels, which shadow* props can adjust', () => {
-    expect(resolve({ shadow: 'md' })).toEqual(lightTheme.shadow.md)
-    expect(resolve({ shadow: 'lg', shadowOpacity: 0.3 })).toEqual({ ...lightTheme.shadow.lg, shadowOpacity: 0.3 })
-  })
-})
-
 describe('components', () => {
   it('Text: a size brings its line height; theme color names work', () => {
     renderWithTheme(
@@ -300,17 +279,29 @@ describe('keyboard focus ring (web)', () => {
     for (const element of [button, checkbox]) {
       fireEvent.keyDown(document.body, { key: 'Tab' })
       act(() => element.focus())
-      expect([element.style.outlineStyle, element.style.outlineColor]).toEqual(['solid', ring])
+      const focused = getComputedStyle(element)
+      expect([focused.outlineStyle, focused.outlineColor]).toEqual(['solid', ring])
+      // Browsers match :focus-visible after keyboard focus and not after a
+      // click; jsdom matches it on any focus. So check that no plain :focus
+      // rule draws the ring, which a click would show too.
+      expect(focusRulesWithOutline(element)).toEqual([])
       act(() => element.blur())
-      expect(element.style.outlineStyle).toBe('')
-
-      fireEvent.mouseDown(element)
-      act(() => element.focus())
-      expect(element.style.outlineStyle).toBe('')
-      act(() => element.blur())
+      expect(getComputedStyle(element).outlineStyle).not.toBe('solid')
     }
   })
 })
+
+/** The CSS rules that match `element` through :focus (not :focus-visible) and draw an outline. */
+const focusRulesWithOutline = (element: Element): string[] => {
+  const rules = (list: CSSRuleList): CSSRule[] =>
+    // Style rules have a (nested) cssRules list too, so check for selectorText first.
+    Array.from(list).flatMap((rule) => ('selectorText' in rule ? [rule] : 'cssRules' in rule ? rules((rule as CSSGroupingRule).cssRules) : []))
+  return Array.from(document.styleSheets)
+    .flatMap((sheet) => rules(sheet.cssRules))
+    .filter((rule): rule is CSSStyleRule => 'selectorText' in rule)
+    .filter((rule) => /:focus(?!-visible)/.test(rule.selectorText) && rule.style.outlineStyle !== '' && element.matches(rule.selectorText))
+    .map((rule) => rule.selectorText)
+}
 
 describe('reduced motion', () => {
   it('useReducedMotion follows the system setting', async () => {

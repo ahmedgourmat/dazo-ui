@@ -1,10 +1,10 @@
 import type { ReactNode, Ref } from 'react'
-import type { StyleProp, TextStyle, View } from 'react-native'
 import type { CommonProps } from '../../styles/commonStyling.type'
+import type { DazoStyleProp, DazoTextStyle, HostHandle } from '../../styles/style.types'
 
 export interface SheetProps extends Omit<CommonProps, 'children' | 'scrollable'> {
   /** The sheet's panel. */
-  ref?: Ref<View>
+  ref?: Ref<HostHandle>
   testID?: string
   /** Whether the sheet is shown. */
   open: boolean
@@ -31,6 +31,6 @@ export interface SheetProps extends Omit<CommonProps, 'children' | 'scrollable'>
   size?: number
   /** Whether the backdrop and dragging close it. Escape and Back always do. Default true. */
   dismissible?: boolean
-  titleStyle?: StyleProp<TextStyle>
-  descriptionStyle?: StyleProp<TextStyle>
+  titleStyle?: DazoStyleProp<DazoTextStyle>
+  descriptionStyle?: DazoStyleProp<DazoTextStyle>
 }

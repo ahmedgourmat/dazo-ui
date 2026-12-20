@@ -44,7 +44,12 @@ pnpm turbo run typecheck lint test build check:package size
 | `apps/native-tests` | Jest tests of the native build, rendered by React Native |
 | `apps/visual` | A page with every component and state, and its Playwright screenshot tests |
 
-The package is built twice. The web build prefers `*.web.ts(x)` files and the native build prefers `*.native.ts(x)`. Use a platform file only when the code really differs; most components are a single file that works everywhere through react-native-web.
+The package is built twice. The web build prefers `*.web.ts(x)` files and the native build prefers `*.native.ts(x)`. Every component is a pair: `button.web.tsx` renders plain HTML styled with CSS, `button.native.tsx` renders React Native views. The web build never loads `react-native` or `react-native-web`; `node src/scripts/check-platform-builds.js` (run by `check:platform`) fails if it does. The rules ([docs/platform-split](docs/platform-split/INVENTORY.md) lists every file):
+
+- **Shared files** (no suffix) import neither `react-native` nor the DOM. Logic both variants need (state, keys, values) goes in `<name>.logic.ts`, as a hook both call.
+- **`.web` files** never import `react-native`; **`.native` files** never touch the DOM. ESLint fails on both.
+- **A pair has no base file:** `foo.web.tsx` and `foo.native.tsx`, never also `foo.tsx`. A helper only one platform uses (`button.hooks.native.ts`, `button.styles.web.ts`) has no twin, and only that platform's files may import it.
+- **Public types** (`*.type.ts`) are shared: use the Dazo style types (`styles/style.types.ts`), not React Native's.
 
 ## Tests
 
@@ -52,7 +57,7 @@ There are three suites. CI runs all of them on every pull request.
 
 | Suite | Where | What it catches |
 |---|---|---|
-| Library tests (Vitest) | `src/**/*.test.tsx` | Behavior, props, keyboard, accessibility (axe), refs. Renders through react-native-web in a simulated browser, so `Platform.OS` is always `web`. |
+| Library tests (Vitest) | `src/**/*.test.tsx` | Behavior, props, keyboard, accessibility (axe), refs, in a simulated browser. Every test runs twice: the `web` project renders the `.web` files with no React Native at all, the `native` project renders the `.native` files through react-native-web. `foo.web.test.tsx` and `foo.native.test.tsx` run in one project only; inside a shared test, `isWeb` (from `src/test/utils`) picks the platform's checks. |
 | Native tests (Jest) | `apps/native-tests/tests` | The native build (`dist/native`) rendered by React Native 0.81 with React Native Testing Library: roles and states as VoiceOver and TalkBack get them, and the iOS/Android-only code (FormField's labels and hints, `Animated` animations, shadows, the FileInput picker warning). |
 | Screenshots (Playwright) | `apps/visual` | How everything looks: every component and state in light and dark, plus keyboard focus, hover and an open Select. |
 
@@ -93,7 +98,7 @@ Review the new images before committing: they are what every later change is com
 Every component, new or changed, meets all of the following. Issues for new components link here instead of repeating it, and reviews check it.
 
 ### 1. Platforms
-- Works on **iOS, Android and the web** (through react-native-web). It's checked in the Expo app and the web showcase, not only in tests.
+- Works on **iOS, Android and the web**, with the same props and behavior: a `.native.tsx` and a `.web.tsx` variant. It's checked in the Expo app and the web showcase, not only in tests.
 - Respects each platform's conventions: hover only on the web, `hitSlop` for small targets on touch screens, the Android back button for anything that opens.
 
 ### 2. API
@@ -105,7 +110,7 @@ Every component, new or changed, meets all of the following. Issues for new comp
   - `undefined` means uncontrolled. A component where nothing can be selected (Select, RadioGroup) also takes `null`: controlled, with nothing selected, so a form can clear it.
 - **`ref`:** a normal prop (React 19, no `forwardRef`), passed to the element that matters most. Document what `ref.current` is.
 - **`testID`:** passed to the same element as the `ref`.
-- **Style props:** accepts the shared style props (`CommonProps`) and resolves them with `useCommonStyles`. A component that also passes props to a native element (like Input) splits them first with `splitCommonProps`.
+- **Style props:** accepts the shared style props (`CommonProps`, which includes the web's `className`) and resolves them with `useCommonStyles` (native) or `useStyleProps` (web, CSS variables). A component that also passes props to an inner element (like Input) splits them first with `splitCommonProps`.
 - **Docs in the types:** every prop has a JSDoc comment, and the defaults are stated.
 - **Form controls read the FormField around them** with `useFormField()`:
   - merge its `invalid` and `disabled` with their own props;
@@ -119,8 +124,8 @@ Every component, new or changed, meets all of the following. Issues for new comp
 
 ### 4. Accessibility
 - **Roles and states:** the right `role` and `aria-*` states (checked, selected, expanded, disabled, busy, invalid, modal, …), named by its visible label.
-- **Web keyboard:** follows the matching [ARIA pattern](https://www.w3.org/WAI/ARIA/apg/patterns/): Tab order, Enter and Space, arrow keys, Escape to close. Use `spaceKeyActivates` where react-native-web doesn't handle Space.
-- **Focus ring:** visible keyboard focus with `isFocusVisible` + `focusRing(theme)`, and `useFocusVisibleTracking()` once in the component.
+- **Web keyboard:** follows the matching [ARIA pattern](https://www.w3.org/WAI/ARIA/apg/patterns/): Tab order, Enter and Space, arrow keys, Escape to close. Use a real `<button>` where you can; an element with another role gets `activateKeys` (`hooks/press.web.ts`) for Enter and Space.
+- **Focus ring:** visible keyboard focus: `:focus-visible` with `FOCUS_RING` in the web CSS; `isFocusVisible` + `focusRing(theme)` on native.
 - **Touch targets:** at least 44 points on iOS and Android.
 - **Not color alone:** color is never the only signal; pair it with text, an icon or a shape.
 - **Reduced motion:** animations are skipped when `useReducedMotion()` is true.
@@ -128,7 +133,7 @@ Every component, new or changed, meets all of the following. Issues for new comp
 
 ### 5. States
 - **Shared looks:** hover (web), pressed, focus, disabled (`DISABLED_OPACITY`), and, where they apply, loading, invalid, selected and read-only.
-- **How to get them:** hover and focus come from Pressable's style callback (`InteractionState`). React Native only passes `pressed`, so hover never shows on touch screens.
+- **How to get them:** on the web, CSS: `data-*` attributes for variants and sizes, `:hover` inside `@media (hover:hover)`, `:active`, `:focus-visible`, `:disabled`. On native, Pressable's style callback (`InteractionState`); React Native only passes `pressed`.
 - **Skeleton mode:** inside `<Skeleton loading>`, the component draws a placeholder in its exact size and shape.
   - **How:** export it as `withSkeleton(NameBase, NameSkeleton)`. The placeholder uses `SkeletonBox` with the same layout styles and tokens as the real component, and applies the style props.
   - **Text:** where a size depends on text (labels, values), render that text in `HIDDEN_TEXT`, so the width matches.
@@ -138,15 +143,15 @@ Every component, new or changed, meets all of the following. Issues for new comp
   - render through `Portal`, and throw a clear error without an `OverlayHost` (or a `Toaster` for toasts);
   - use `useModalBehavior` when modal: hidden background, focus trap and Escape on the web, Back on Android;
   - animate with `Motion` and `usePresence`.
-- **The web build never imports `Animated`:** it adds about 31 kB of react-native-web. Put native-only animation or gesture code in a file with a `.web.tsx` twin, as `motion.tsx`, `swipe.tsx` and `drag-frame.tsx` do.
+- **Animation:** CSS transitions and keyframes on the web (with `@media (prefers-reduced-motion: reduce)`), `Animated` on native.
 
 ### 6. Performance and size
-- **Styles:** static styles in `StyleSheet.create`, and theme-dependent styles in `useMemo` keyed on the theme.
+- **Styles:** on the web, one static style sheet per component (`<name>.styles.web.ts`) built from the theme's CSS variables, rendered with `<Css id='dz-name' css={…} />` (React sends it once, also on the server). Rules go inside `:where()` so apps can override them; a rule that sets the box defaults starts with `BOX` or `TEXT` (`styles/css.web.tsx`). Inline styles only for what changes per use. On native, static styles in `StyleSheet.create` and theme-dependent styles in `useMemo` keyed on the theme.
 - **Long lists** use `FlatList` / virtualization, never one element per row of data.
 - **Size budget:** add a `"<Component> only"` entry to `src/.size-limit.js` for web and native. Raising the whole-library limit is a deliberate decision, made in the pull request.
 
 ### 7. Tests
-- **Behavior:** `<name>.test.tsx` in the component folder covers rendering, every prop, controlled and uncontrolled use, keyboard and the callbacks. Tests run in both the `web` and `native` projects.
+- **Behavior:** `<name>.test.tsx` in the component folder covers rendering, every prop, controlled and uncontrolled use, keyboard and the callbacks. Tests run in both the `web` and `native` projects; check what each platform really does (`isWeb`), not react-native-web's DOM.
 - **Accessibility:** the component's main states are added to `src/test/accessibility.test.tsx` (axe-core).
 - **Ref:** added to `src/components/refs.test.tsx`.
 - **Native:** its roles, states and any iOS/Android-only code are covered in `apps/native-tests`.
@@ -162,11 +167,14 @@ Every component, new or changed, meets all of the following. Issues for new comp
 
 ```
 src/components/Switch/
-  index.tsx          export { Switch } from './switch'
-  switch.tsx         the component
-  switch.type.ts     SwitchProps, with JSDoc on every prop
-  switch.hooks.ts    useSwitchStyles(): theme-dependent styles (optional)
-  switch.test.tsx    behavior tests
+  index.tsx               export { Switch } from './switch'
+  switch.web.tsx          the web component: HTML and CSS
+  switch.native.tsx       the iOS and Android component: React Native views
+  switch.type.ts          SwitchProps, with JSDoc on every prop (shared)
+  switch.logic.ts         state and logic both variants use (optional)
+  switch.styles.web.ts    the web style sheet (optional)
+  switch.hooks.native.ts  useSwitchStyles(): native theme-dependent styles (optional)
+  switch.test.tsx         behavior tests, run on both platforms
 ```
 
 1. Read the issue and the [component standard](#component-standard). If the proposed API needs to change, discuss it in the issue first.

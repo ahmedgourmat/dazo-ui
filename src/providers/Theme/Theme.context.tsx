@@ -1,3 +1,5 @@
+'use client'
+
 import { createContext, useContext, type Context } from 'react'
 import { lightTheme, type Theme } from '../../styles/theme'
 

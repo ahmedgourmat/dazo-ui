@@ -92,7 +92,9 @@ describe('Sheet', () => {
     const onOpenChange = vi.fn()
     const { unmount } = renderWithTheme(<Screen onOpenChange={onOpenChange} />)
     openSheet()
-    const backdrop = () => document.querySelector('[aria-hidden="true"][tabindex="-1"]') as HTMLElement
+    // The dim layer: hidden from screen readers and out of the Tab order (a
+    // pressable with tabindex -1 on iOS and Android, a plain element on the web).
+    const backdrop = () => document.querySelector('[aria-hidden="true"][tabindex="-1"], .dz-backdrop') as HTMLElement
     fireEvent.click(backdrop())
     expect(onOpenChange).toHaveBeenCalledWith(false)
     unmount()

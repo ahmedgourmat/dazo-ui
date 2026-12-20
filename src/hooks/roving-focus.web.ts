@@ -1,18 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { I18nManager } from 'react-native'
-
-export type RovingFocusOptions = {
-  /** Which arrow keys move: Up/Down, Left/Right, or both. Default vertical. */
-  orientation?: 'vertical' | 'horizontal' | 'both'
-  /** Past the last item, go back to the first (and the other way). Default true. */
-  loop?: boolean
-  /** Typing letters moves to the next item that starts with them. Default true. */
-  typeahead?: boolean
-  /** The items, as a CSS selector inside the element the props are spread on. */
-  itemSelector?: string
-  /** Called with the item that just got focus by a key (Tabs select it). */
-  onMove?: (item: unknown) => void
-}
+import { isRightToLeft } from './direction'
+import type { RovingFocusOptions } from './roving-focus.type'
+export type { RovingFocusOptions }
 
 // The library is built without DOM types, since it also runs on iOS and Android.
 type Item = {
@@ -62,7 +51,7 @@ export const useRovingFocus = ({
         )
         if (items.length === 0) return
         const current = items.indexOf(activeElement() as Item)
-        const rtl = I18nManager.isRTL
+        const rtl = isRightToLeft(event.currentTarget)
         const vertical = orientation !== 'horizontal'
         const horizontal = orientation !== 'vertical'
         const step = (by: 1 | -1) => {

@@ -4,6 +4,9 @@
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
     "isolatedDeclarations": true,
+    // Editors resolve ./foo to foo.web.ts(x) first. `typecheck` checks each
+    // platform with tsconfig.web.json and tsconfig.native.json.
+    "moduleSuffixes": [".web", ""],
     "outDir": "./dist"
   },
   "include": [

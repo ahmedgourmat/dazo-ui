@@ -10,12 +10,12 @@ A small, theme-aware component library for **React Native and the web**. One API
 
 ![Dazo UI components in the light and dark themes](https://raw.githubusercontent.com/ahmedgourmat/dazo-ui/main/.github/assets/preview.png)
 
-- **One API on every platform.** The same components and props on iOS, Android and the web (through react-native-web).
+- **One API on every platform.** The same components and props on iOS, Android and the web. On the web they are plain HTML and CSS: no react-native-web, nothing to configure.
 - **A real design system.** Semantic color roles, a type scale, a 4px spacing scale, and sizes, radius, elevation and motion tokens.
 - **Light, dark and system themes** from the start, with optional accent colors and overrides for any token.
 - **Loading states built in.** Wrap a screen in `<Skeleton loading>` and every component draws a placeholder in its exact shape.
 - **Accessible by default.** Roles and states for screen readers, a keyboard focus ring on web, 44-point touch targets on iOS and Android, and WCAG AA contrast checked in tests.
-- **Small.** About 12.5 kB minified and brotlied for the whole library, and 2.5–4 kB for a single component. Each component can be imported on its own, and there are no runtime dependencies.
+- **Small.** On the web, a ThemeProvider and a Button add about 6 kB (minified and brotlied) to React and react-dom, and the whole library about 33 kB. Each component can be imported on its own, and there are no runtime dependencies.
 - **Typed.** Written in TypeScript, with types for every prop and token.
 
 ## Contents
@@ -35,6 +35,7 @@ A small, theme-aware component library for **React Native and the web**. One API
 - [Accessibility](#accessibility)
 - [Refs](#refs)
 - [TypeScript](#typescript)
+- [Upgrading from 2.x](#upgrading-from-2x)
 - [Upgrading from 1.x](#upgrading-from-1x)
 - [Contributing](#contributing)
 - [License](#license)
@@ -44,8 +45,8 @@ A small, theme-aware component library for **React Native and the web**. One API
 | Package | Version | Needed for |
 |---|---|---|
 | react | 19 or later | All platforms |
-| react-native | 0.81.5 or later (Expo SDK 54+) | All platforms. Web apps alias it to react-native-web, but its type definitions are still used |
-| react-native-web | 0.19 or later | Web only |
+| react-dom | 19 or later | The web |
+| react-native | 0.81.5 or later (Expo SDK 54+) | iOS and Android. Not needed on the web |
 
 ## Installation
 
@@ -76,94 +77,17 @@ import { expoDocumentPicker, FileInput } from 'dazo-ui'
 
 Any other picker works too: `customPicker` receives `{ accept, multiple }` and resolves with the picked files, or `null` when cancelled.
 
-### Web (Vite)
+### Web (Vite, Next.js, webpack, …)
 
 ```bash
-npm install dazo-ui react-native-web
+npm install dazo-ui
 ```
 
-Alias `react-native` to `react-native-web` and let the bundler prefer `.web` files:
+That's all: no alias and no bundler setup. Bundlers pick dazo-ui's web build through its package exports, and it doesn't use react-native or react-native-web. The components render plain HTML styled with CSS variables, and send their CSS themselves with React 19's `<style precedence>`, so server-rendered pages (Next.js App Router and Pages Router, Remix, any `renderToString` or streaming server) arrive styled, with no flash.
 
-```ts
-// vite.config.ts
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+In the Next.js App Router, import components from Server Components as usual: every component and provider is marked `'use client'`. There, use the separate names of the compound components (`TabsList`, `TabsTab`, `TabsPanel`, `AccordionItem`, `MenuItem`, `MenuSeparator`): a Server Component can't read `Tabs.List` from a client module. The dotted names work everywhere else.
 
-export default defineConfig({
-  plugins: [react()],
-  resolve: {
-    alias: { 'react-native': 'react-native-web' },
-    extensions: ['.web.tsx', '.web.ts', '.tsx', '.ts', '.jsx', '.js'],
-  },
-})
-```
-
-### Web (Next.js)
-
-```bash
-npm install dazo-ui react-native-web
-```
-
-```ts
-// next.config.ts
-import type { NextConfig } from 'next'
-
-const nextConfig: NextConfig = {
-  transpilePackages: ['dazo-ui'],
-  webpack: (config) => {
-    config.resolve.alias = { ...(config.resolve.alias || {}), 'react-native$': 'react-native-web' }
-    config.resolve.extensions = ['.web.js', '.web.jsx', '.web.ts', '.web.tsx', ...config.resolve.extensions]
-    return config
-  },
-  turbopack: {
-    resolveAlias: { 'react-native': 'react-native-web' },
-    resolveExtensions: ['.web.js', '.web.jsx', '.web.ts', '.web.tsx', '.mjs', '.ts', '.tsx', '.js', '.jsx', '.json'],
-  },
-}
-
-export default nextConfig
-```
-
-Then add `<DazoStyles />` to the root layout. Without it, server-rendered pages arrive without their styles and look broken until JavaScript loads:
-
-```tsx
-// app/layout.tsx
-import { DazoStyles } from 'dazo-ui/next'
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang="en">
-      <body>
-        <DazoStyles />
-        {children}
-      </body>
-    </html>
-  )
-}
-```
-
-### Server rendering without the App Router
-
-react-native-web creates its CSS while the page renders, so on the server it has to be collected and sent with the HTML. `dazo-ui/server` does that for any server renderer. Render the page first, then add `getStyleElement()` to the `<head>`. It takes an optional `nonce` for a Content-Security-Policy; so does `<DazoStyles />`.
-
-```tsx
-// Next.js Pages Router: pages/_document.tsx
-import Document, { type DocumentContext } from 'next/document'
-import { getStyleElement } from 'dazo-ui/server'
-
-export default class MyDocument extends Document {
-  static async getInitialProps(ctx: DocumentContext) {
-    const initialProps = await Document.getInitialProps(ctx)
-    return { ...initialProps, styles: <>{initialProps.styles}{getStyleElement()}</> }
-  }
-}
-```
-
-```tsx
-// Any other server: render, then read the CSS
-const html = renderToString(<App />)
-const css = getStyleElement() // or getStyleSheet() for { id, textContent }
-```
+`dazo-ui/server` (`getStyleElement`, `getStyleSheet`) and `dazo-ui/next` (`<DazoStyles />`) are kept so 2.x apps still build, but they add nothing since 3.0; remove them. See [MIGRATION.md](https://github.com/ahmedgourmat/dazo-ui/blob/main/MIGRATION.md).
 
 ## Quick start
 
@@ -216,7 +140,7 @@ const [email, setEmail] = useState('')
 - `variant`: `outline` (default) · `solid` · `ghost`
 - `size`: `sm` · `md` (default) · `lg` · `xl`
 - `invalid` draws a danger edge and sets `aria-invalid`.
-- Also: `leftIcon`, `rightIcon`, `inputStyle`. Every React Native `TextInput` prop works too.
+- Also: `leftIcon`, `rightIcon`, `inputStyle`, and the text field props that work on every platform (`TextFieldProps`): `placeholder`, `defaultValue`, `editable`, `maxLength`, `autoFocus`, `secureTextEntry`, `keyboardType`, `returnKeyType`, `autoCapitalize`, `autoCorrect`, `autoComplete`, `onFocus`, `onBlur`, `onSubmitEditing`, `onKeyPress`, … The web maps them to HTML (`keyboardType` → `type` and `inputmode`, `returnKeyType` → `enterkeyhint`).
 
 ### Select
 
@@ -874,17 +798,19 @@ Every component takes a `ref`, which React 19 passes as a normal prop:
 
 | Component | `ref.current` is |
 |---|---|
-| Input, Textarea, OtpInput, Combobox | the `TextInput`, so you can `focus()` it |
+| Input, Textarea, OtpInput, Combobox | the text field (the `<input>` or `<textarea>` on the web), so you can `focus()`, `blur()`, `clear()` it and ask `isFocused()` |
 | Button, Checkbox, Switch, Select, FileInput | the pressable control |
 | DatePicker | the pressable field on iOS and Android, the `<input>` on the web |
-| Slider | the outer `View` |
-| Container | the `View`, or the `ScrollView` when `scrollable` |
-| Text | the `Text` |
-| RadioGroup, Table, Avatar, Badge, Alert, Divider, Progress, Spinner | the outer `View` |
+| Slider | the outer element |
+| Container | the box, or the scroll view when `scrollable` (`scrollTo({ x, y, animated })`, `scrollToEnd()`) |
+| Text | the text element |
+| RadioGroup, Table, Avatar, Badge, Alert, Divider, Progress, Spinner | the outer element |
 | Dialog, Sheet | the panel |
 
+It is the platform's own element: a React Native view on iOS and Android, the DOM element on the web. Type it with `HostHandle` (`focus`, `blur`), `TextFieldHandle` or `ScrollHandle` to share code between platforms.
+
 ```tsx
-const password = useRef<TextInput>(null)
+const password = useRef<TextFieldHandle>(null)
 
 <Input placeholder="Email" onSubmitEditing={() => password.current?.focus()} />
 <Input ref={password} placeholder="Password" secureTextEntry />
@@ -899,6 +825,10 @@ Every component also takes a `testID`, set on the same element as the `ref`, so 
 ## TypeScript
 
 Every component's props are typed, and these types are exported: every component's props (`ButtonProps`, `SwitchProps`, …), `Tone`, `Theme`, `ThemeColors`, `ThemeMode`, `ThemeAccent`, `AccentName`, `AccentPalette`, `ControlSize`, `FontSizeKey`, `ShadowKey`, `SpaceStep`, `PickedFile`, `FilePicker`, `FilePickerOptions` and `ExpoDocumentPickerModule`.
+
+## Upgrading from 2.x
+
+3.0.0 renders the web components as plain HTML and CSS, without react-native or react-native-web; iOS and Android are unchanged. Remove the `react-native` alias from your web build, remove `<DazoStyles />` and `getStyleElement()`, and check the `style` and `ref` types and Input's props. [MIGRATION.md](https://github.com/ahmedgourmat/dazo-ui/blob/main/MIGRATION.md) has the details and the CSS variable names.
 
 ## Upgrading from 1.x
 

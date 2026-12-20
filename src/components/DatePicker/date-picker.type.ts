@@ -1,13 +1,13 @@
 import type { ReactNode, Ref } from 'react'
-import type { StyleProp, TextStyle, View, ViewStyle } from 'react-native'
 import type { CommonProps } from '../../styles/commonStyling.type'
 import type { ControlSize } from '../../styles/tokens'
 import type { NativeDatePicker } from './community-picker'
 import type { DatePickerMode } from './dates'
+import type { DazoStyleProp, DazoTextStyle, DazoViewStyle, HostHandle } from '../../styles/style.types'
 
 export interface DatePickerProps extends Omit<CommonProps, 'children' | 'scrollable' | 'style'> {
   /** The field, so you can focus() it: the pressable field on iOS and Android, the `<input>` on the web. */
-  ref?: Ref<View>
+  ref?: Ref<HostHandle>
   /** On the same element as `ref`. */
   testID?: string
   label?: string
@@ -48,6 +48,6 @@ export interface DatePickerProps extends Omit<CommonProps, 'children' | 'scrolla
   /** Height 32 / 40 / 48 / 56 (it grows to fit a label). Default md. */
   size?: ControlSize
   leftIcon?: ReactNode
-  style?: StyleProp<ViewStyle>
-  labelStyle?: StyleProp<TextStyle>
+  style?: DazoStyleProp<DazoViewStyle>
+  labelStyle?: DazoStyleProp<DazoTextStyle>
 }

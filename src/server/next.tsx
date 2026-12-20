@@ -1,33 +1,14 @@
 'use client'
 
-import { useRef } from 'react'
-import { useServerInsertedHTML } from 'next/navigation'
-import { getStyleSheet, type StyleElementProps } from './index'
+import type { StyleElementProps } from './index'
 
+/** @deprecated Kept for DazoStyles' signature. */
 export type DazoStylesProps = StyleElementProps
 
 /**
- * Next.js App Router: sends dazo-ui's CSS with the server-rendered HTML, so
- * pages are styled before JavaScript loads. Render it once in the root layout.
- *
- * @example
- * // app/layout.tsx
- * import { DazoStyles } from 'dazo-ui/next'
- *
- * <body>
- *   <DazoStyles />
- *   {children}
- * </body>
+ * @deprecated Since 3.0 dazo-ui's web components send their CSS with the
+ * server-rendered HTML themselves (React 19 `<style precedence>`), in the App
+ * Router too. This renders nothing; remove it from your root layout.
  */
-export const DazoStyles = ({ nonce }: DazoStylesProps): null => {
-  // Next calls this each time it sends part of the page. The sheet only grows,
-  // so a copy is sent only when it has changed since the last one.
-  const sent = useRef('')
-  useServerInsertedHTML(() => {
-    const { id, textContent } = getStyleSheet()
-    if (textContent === sent.current) return null
-    sent.current = textContent
-    return <style id={id} nonce={nonce} dangerouslySetInnerHTML={{ __html: textContent }} />
-  })
-  return null
-}
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- the same signature as before 3.0
+export const DazoStyles = (props: DazoStylesProps): null => null

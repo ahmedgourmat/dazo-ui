@@ -1,11 +1,11 @@
 import type { Ref } from 'react'
-import type { StyleProp, TextInput, ViewStyle } from 'react-native'
 import type { CommonProps } from '../../styles/commonStyling.type'
 import type { ControlSize } from '../../styles/tokens'
+import type { DazoStyleProp, DazoViewStyle, HostHandle } from '../../styles/style.types'
 
 export interface OtpInputProps extends Omit<CommonProps, 'children' | 'scrollable' | 'style'> {
   /** The text field behind the cells, so you can focus() it. */
-  ref?: Ref<TextInput>
+  ref?: Ref<HostHandle>
   /** On the text field, like `ref`. */
   testID?: string
   /** How many characters the code has. Default 6. */
@@ -33,5 +33,5 @@ export interface OtpInputProps extends Omit<CommonProps, 'children' | 'scrollabl
   size?: ControlSize
   /** The name screen readers use. Default 'Verification code'; a FormField's label replaces it. */
   accessibilityLabel?: string
-  style?: StyleProp<ViewStyle>
+  style?: DazoStyleProp<DazoViewStyle>
 }

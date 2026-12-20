@@ -1,13 +1,14 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { act, fireEvent, screen } from '@testing-library/react'
 import { createElement, forwardRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { lightTheme } from '../../styles/theme'
-import { hexToRgb, renderWithTheme } from '../../test/utils'
+import { hexToRgb, isWeb, renderWithTheme } from '../../test/utils'
 import { Input } from './index'
 
-// Records the props each TextInput receives, then renders the real one.
+// Native: records the props each TextInput receives, then renders the real one.
 // react-native-web drops unknown props before they reach the page, so the DOM
-// alone can't show what iOS and Android would have been given.
+// alone can't show what iOS and Android would have been given. The web Input
+// renders an <input> itself, so there the DOM is checked.
 const textInputProps = vi.hoisted(() => [] as Record<string, unknown>[])
 vi.mock('react-native', async (importOriginal) => {
   const rn = await importOriginal<typeof import('react-native')>()
@@ -18,6 +19,18 @@ vi.mock('react-native', async (importOriginal) => {
   return { ...rn, TextInput }
 })
 const lastTextInputProps = () => textInputProps[textInputProps.length - 1]
+
+/** The CSS rules that match `element` and set outline-style: none. */
+const outlineNoneRules = (element: Element): string[] => {
+  const rules = (list: CSSRuleList): CSSRule[] =>
+    // Style rules have a (nested) cssRules list too, so check for selectorText first.
+    Array.from(list).flatMap((rule) => ('selectorText' in rule ? [rule] : 'cssRules' in rule ? rules((rule as CSSGroupingRule).cssRules) : []))
+  return Array.from(document.styleSheets)
+    .flatMap((sheet) => rules(sheet.cssRules))
+    .filter((rule): rule is CSSStyleRule => 'selectorText' in rule)
+    .filter((rule) => rule.style.outlineStyle === 'none' && element.matches(rule.selectorText))
+    .map((rule) => rule.selectorText)
+}
 
 describe('Input', () => {
   it('shows its value and placeholder', () => {
@@ -72,11 +85,17 @@ describe('Input', () => {
       expect(box.opacity).toBe('0.9')
     })
 
-    it('does not pass them to the TextInput', () => {
+    it('does not pass them to the text field', () => {
       renderWithTheme(<Input placeholder='Email' {...styleProps} />)
 
-      const received = Object.keys(lastTextInputProps())
-      for (const name of Object.keys(styleProps)) expect(received).not.toContain(name)
+      if (isWeb) {
+        const input = screen.getByPlaceholderText('Email')
+        expect(input.getAttribute('style') ?? '').not.toMatch(/padding|margin|width|opacity/)
+        for (const name of Object.keys(styleProps)) expect(input.hasAttribute(name.toLowerCase())).toBe(false)
+      } else {
+        const received = Object.keys(lastTextInputProps())
+        for (const name of Object.keys(styleProps)) expect(received).not.toContain(name)
+      }
     })
 
     it('still passes every TextInput prop through', () => {
@@ -92,13 +111,22 @@ describe('Input', () => {
         />,
       )
 
-      expect(lastTextInputProps()).toMatchObject({
-        placeholder: 'Email',
-        keyboardType: 'email-address',
-        autoCapitalize: 'none',
-        testID: 'email',
-        onSubmitEditing,
-      })
+      if (isWeb) {
+        // The web maps them to HTML: an email field, no capitals, Enter submits.
+        const input = screen.getByPlaceholderText('Email') as HTMLInputElement
+        expect([input.type, input.inputMode, input.getAttribute('autocapitalize')]).toEqual(['email', 'email', 'none'])
+        expect(input.getAttribute('data-testid')).toBe('email')
+        fireEvent.keyDown(input, { key: 'Enter' })
+        expect(onSubmitEditing).toHaveBeenCalledWith({ nativeEvent: { text: '' } })
+      } else {
+        expect(lastTextInputProps()).toMatchObject({
+          placeholder: 'Email',
+          keyboardType: 'email-address',
+          autoCapitalize: 'none',
+          testID: 'email',
+          onSubmitEditing,
+        })
+      }
     })
   })
 
@@ -106,34 +134,43 @@ describe('Input', () => {
     // The ring is drawn on the field's box, which wraps the text box itself.
     const field = () => screen.getByPlaceholderText('Email').parentElement as HTMLElement
 
+    const outline = () => getComputedStyle(field())
+    const focus = () => act(() => screen.getByPlaceholderText('Email').focus())
+    const blur = () => act(() => screen.getByPlaceholderText('Email').blur())
+
     it("shows a ring in the theme's ring color while the field has focus, and hides it after", () => {
       renderWithTheme(<Input placeholder='Email' />)
-      expect(field().style.outlineStyle).toBe('')
+      expect(outline().outlineStyle).not.toBe('solid')
 
-      fireEvent.focus(screen.getByPlaceholderText('Email'))
-      expect(field().style.outlineStyle).toBe('solid')
-      expect(field().style.outlineWidth).toBe('2px')
-      expect(field().style.outlineColor).toBe(hexToRgb(lightTheme.colors.ring))
+      focus()
+      expect([outline().outlineStyle, outline().outlineWidth, outline().outlineColor]).toEqual(['solid', '2px', hexToRgb(lightTheme.colors.ring)])
 
-      fireEvent.blur(screen.getByPlaceholderText('Email'))
-      expect(field().style.outlineStyle).toBe('')
+      blur()
+      expect(outline().outlineStyle).not.toBe('solid')
     })
 
     // Otherwise the browser draws its own second ring around the bare text box.
-    // jsdom has no browser focus ring to compare against, so this checks the CSS
-    // class react-native-web generates: it must set outline-style (Chrome's ring
-    // ignores outline-width: 0, which was tried and still showed the ring).
+    // jsdom has no browser focus ring to compare against, so this checks the
+    // CSS: it must set outline-style (Chrome's ring ignores outline-width: 0,
+    // which was tried and still showed the ring).
     it("turns off the browser's own ring on the text box inside the field", () => {
       renderWithTheme(<Input placeholder='Email' />)
+      const input = screen.getByPlaceholderText('Email')
 
-      expect(screen.getByPlaceholderText('Email').className).toMatch(/\br-outlineStyle-/)
+      if (isWeb) {
+        focus()
+        expect(getComputedStyle(input).outlineStyle).toBe('none')
+        expect(outlineNoneRules(input)).not.toEqual([])
+      } else {
+        expect(input.className).toMatch(/\br-outlineStyle-/)
+      }
     })
 
     it('shows the ring for every variant, even with a custom style', () => {
       for (const variant of ['solid', 'outline', 'ghost'] as const) {
         const { unmount } = renderWithTheme(<Input placeholder='Email' variant={variant} style={{ borderWidth: 0 }} />)
-        fireEvent.focus(screen.getByPlaceholderText('Email'))
-        expect(field().style.outlineStyle).toBe('solid')
+        focus()
+        expect(outline().outlineStyle).toBe('solid')
         unmount()
       }
     })

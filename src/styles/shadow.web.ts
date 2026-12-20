@@ -1,8 +1,9 @@
-import type { ViewStyle } from 'react-native'
-import type { ShadowKey } from './shadow'
+import type { DazoShadowStyle } from './style.types'
+import type { ShadowKey } from './shadow.type'
+export type { ShadowKey }
 
 // Web: CSS box shadows, which react-native-web passes through as they are.
-export const shadows: Record<ShadowKey, ViewStyle> = {
+export const shadows: Record<ShadowKey, DazoShadowStyle> = {
   none: { boxShadow: 'none' },
   sm: { boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)' },
   md: { boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1)' },

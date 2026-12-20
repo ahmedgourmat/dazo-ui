@@ -1,15 +1,15 @@
 import type { ReactNode, Ref } from 'react'
-import type { StyleProp, View, ViewStyle } from 'react-native'
 import type { CommonProps } from '../../styles/commonStyling.type'
+import type { DazoStyleProp, DazoViewStyle, HostHandle } from '../../styles/style.types'
 
 interface AccordionBaseProps extends Omit<CommonProps, 'children' | 'scrollable' | 'style'> {
-  ref?: Ref<View>
+  ref?: Ref<HostHandle>
   testID?: string
   /** The level of the headings around the item headers (h3 by default), to fit the page's outline. */
   headingLevel?: 1 | 2 | 3 | 4 | 5 | 6
   /** Accordion.Item elements. */
   children: ReactNode
-  style?: StyleProp<ViewStyle>
+  style?: DazoStyleProp<DazoViewStyle>
 }
 
 export interface AccordionSingleProps extends AccordionBaseProps {
@@ -45,5 +45,5 @@ export interface AccordionItemProps {
   disabled?: boolean
   /** The content shown when it is open. */
   children: ReactNode
-  style?: StyleProp<ViewStyle>
+  style?: DazoStyleProp<DazoViewStyle>
 }

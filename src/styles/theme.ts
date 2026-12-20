@@ -1,5 +1,5 @@
-import type { TextStyle, ViewStyle } from 'react-native'
 import { shadows, type ShadowKey } from './shadow'
+import type { DazoFontWeight, DazoShadowStyle } from './style.types'
 import { accentPalettes, palette, tokens, type AccentName, type AccentPalette, type Tokens } from './tokens'
 
 export type ThemeMode = 'light' | 'dark'
@@ -90,15 +90,15 @@ export interface Theme {
   fontSize: Tokens['fontSize']
   /** Line height in px for each font size. */
   leading: Tokens['leading']
-  // Any React Native weight, not only the token values ('400' | '500' | …),
-  // so a theme can override e.g. bold with '800'.
-  fontWeight: { [K in keyof Tokens['fontWeight']]: NonNullable<TextStyle['fontWeight']> }
+  // Any weight, not only the token values ('400' | '500' | …), so a theme can
+  // override e.g. bold with '800'.
+  fontWeight: { [K in keyof Tokens['fontWeight']]: DazoFontWeight }
   fontFamily: Tokens['fontFamily']
   lineHeight: Tokens['lineHeight']
   controlHeight: Tokens['controlHeight']
   iconSize: Tokens['iconSize']
   /** Elevation levels: shadow* and elevation on iOS/Android, boxShadow on web. */
-  shadow: Record<ShadowKey, ViewStyle>
+  shadow: Record<ShadowKey, DazoShadowStyle>
   motion: Tokens['motion']
 }
 

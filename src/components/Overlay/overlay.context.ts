@@ -1,3 +1,5 @@
+'use client'
+
 import { createContext, useContext, type Context, type ReactNode } from 'react'
 
 /** One portal's content, read by the host's layer on iOS and Android. */

@@ -1,10 +1,10 @@
 import type { ReactElement, ReactNode, Ref } from 'react'
-import type { StyleProp, View, ViewStyle } from 'react-native'
 import type { Placement } from '../Popover/position'
+import type { DazoStyleProp, DazoViewStyle, HostHandle } from '../../styles/style.types'
 
 export interface MenuProps {
   /** The menu's panel (while it is open). */
-  ref?: Ref<View>
+  ref?: Ref<HostHandle>
   /** Finds the panel in end-to-end tests; on iOS and Android the outside-tap layer gets `${testID}-backdrop`. */
   testID?: string
   /** The element that opens the menu, usually a Button. It must pass `ref`, `onPress` and the aria-* props to its pressable, as dazo-ui controls do. */
@@ -22,7 +22,7 @@ export interface MenuProps {
   offset?: number
   /** Names the menu for screen readers ("Project actions"). */
   accessibilityLabel?: string
-  style?: StyleProp<ViewStyle>
+  style?: DazoStyleProp<DazoViewStyle>
 }
 
 export interface MenuItemProps {

@@ -1,10 +1,10 @@
 import type { ReactNode, Ref } from 'react'
 import type { CommonProps } from '../../styles/commonStyling.type'
-import type { StyleProp, TextStyle, ViewStyle, View } from 'react-native'
+import type { DazoStyleProp, DazoTextStyle, DazoViewStyle, HostHandle } from '../../styles/style.types'
 
 export interface CheckboxProps extends Omit<CommonProps, 'children' | 'scrollable'> {
   /** The pressable checkbox. Use it to focus() it or measure it. */
-  ref?: Ref<View>
+  ref?: Ref<HostHandle>
   /** Finds the component in end-to-end tests (Detox, Maestro, Playwright). Set on the same element as `ref`; on the web it becomes `data-testid`. */
   testID?: string
   label?: string
@@ -21,7 +21,7 @@ export interface CheckboxProps extends Omit<CommonProps, 'children' | 'scrollabl
   checkmarkColor?: string
   textColor?: string
   icon?: ReactNode
-  style?: StyleProp<ViewStyle>
-  labelStyle?: StyleProp<TextStyle>
+  style?: DazoStyleProp<DazoViewStyle>
+  labelStyle?: DazoStyleProp<DazoTextStyle>
   checkboxSize?: number
 }

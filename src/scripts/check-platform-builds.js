@@ -2,15 +2,17 @@
 //
 // 1. dist/web must not load React Native: no file in it (.js, .cjs, .d.ts,
 //    .d.cts) may import or require react-native or react-native-web.
-// 2. Platform pairs must be complete: foo.web.tsx needs foo.native.tsx and no
-//    foo.tsx next to them. A missing variant would otherwise fall back to the
-//    other platform's file without any error.
+// 2. No base file next to a variant: with foo.tsx and foo.web.tsx, the native
+//    build would fall back to foo.tsx without any error.
+// 3. A file that exists for one platform only (foo.native.ts, a helper only the
+//    native files use) may be imported only by files of that platform. Imported
+//    from a shared file, the other build could not resolve it.
 //
 // While components move, two flags soften it:
 //   --allow-react-native  count the dist/web files that still load React Native, don't fail on them
 //   --report              print everything, never fail (Phase 0, before the base files are renamed)
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { dirname, join, normalize, relative } from 'node:path'
 
 const args = new Set(process.argv.slice(2))
 const report = args.has('--report')
@@ -50,6 +52,7 @@ const reactNativeCount = Object.values(loading).reduce((sum, files) => sum + fil
 
 const PLATFORM_FILE = /^(.*?)(\.web|\.native)?\.tsx?$/
 const variants = new Map() // "components/Button/button" → Set of '', '.web', '.native'
+const sources = []
 for (const file of walk('.', new Set(['node_modules', 'dist', 'coverage', 'scripts', 'test', '.turbo']))) {
   const path = posix(relative('.', file))
   if (/\.(test|d)\.tsx?$/.test(path) || /\.config\.ts$/.test(path)) continue
@@ -58,6 +61,7 @@ for (const file of walk('.', new Set(['node_modules', 'dist', 'coverage', 'scrip
   const [, base, suffix = ''] = match
   if (!variants.has(base)) variants.set(base, new Set())
   variants.get(base).add(suffix)
+  sources.push({ path, dir: posix(dirname(path)), suffix })
 }
 
 const pairProblems = []
@@ -66,8 +70,26 @@ for (const [base, found] of [...variants].sort()) {
   const native = found.has('.native')
   const hasBase = found.has('')
   if (web && !native && hasBase) pairProblems.push(`${base}: base file next to .web, rename it to .native`)
-  else if (web !== native) pairProblems.push(`${base}: ${web ? '.web' : '.native'} without a ${web ? '.native' : '.web'} variant`)
+  else if (native && !web && hasBase) pairProblems.push(`${base}: base file next to .native, rename it to .web`)
   else if (web && native && hasBase) pairProblems.push(`${base}: base file next to .web and .native, remove it`)
+}
+
+// Files that exist for one platform only, keyed by base: "components/Button/button.hooks" → '.native'.
+const singlePlatform = new Map()
+for (const [base, found] of variants) {
+  if (found.size === 1 && !found.has('')) singlePlatform.set(base, [...found][0])
+}
+
+// import … from './x', export … from './x', import('./x'): relative paths only.
+const RELATIVE_IMPORT = /(?:\bfrom\s*|\bimport\s*\(?\s*)["'](\.{1,2}\/[^"']*)["']/g
+for (const { path, dir, suffix } of sources) {
+  for (const [, specifier] of readFileSync(path, 'utf8').matchAll(RELATIVE_IMPORT)) {
+    const target = posix(normalize(join(dir, specifier)))
+    const base = [target, `${target}/index`].find((candidate) => singlePlatform.has(candidate))
+    if (base === undefined) continue
+    const only = singlePlatform.get(base)
+    if (suffix !== only) pairProblems.push(`${path} imports ${specifier}, which exists only as ${only}`)
+  }
 }
 
 // ─── report ──────────────────────────────────────────────────
@@ -81,7 +103,7 @@ if (reactNativeCount > 0 && !allowReactNative) {
   console.error('  (the .cjs and .d.cts twins of these files too)')
 }
 if (pairProblems.length > 0) {
-  console.error(`\nIncomplete platform pairs (${pairProblems.length}):\n${pairProblems.map((problem) => `  ${problem}`).join('\n')}`)
+  console.error(`\nPlatform file problems (${pairProblems.length}):\n${pairProblems.map((problem) => `  ${problem}`).join('\n')}`)
 }
 
 const failed = (reactNativeCount > 0 && !allowReactNative) || pairProblems.length > 0

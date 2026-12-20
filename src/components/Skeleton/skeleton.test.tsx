@@ -1,6 +1,5 @@
 import { screen } from '@testing-library/react'
 import { useState } from 'react'
-import { Text as RNText } from 'react-native'
 import { describe, expect, it } from 'vitest'
 import {
   Avatar,
@@ -144,7 +143,7 @@ describe('Skeleton wrapper', () => {
   })
 
   it('lets your own components draw a placeholder with useSkeleton()', () => {
-    const Price = () => <RNText>{useSkeleton() ? 'placeholder' : '$42'}</RNText>
+    const Price = () => <span>{useSkeleton() ? 'placeholder' : '$42'}</span>
     const { rerender } = renderWithTheme(<Skeleton><Price /></Skeleton>)
     expect(screen.getByText('placeholder')).toBeTruthy()
 

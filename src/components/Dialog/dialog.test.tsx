@@ -36,7 +36,9 @@ const Screen = ({ alert = false, onOpenChange }: { alert?: boolean; onOpenChange
 }
 
 const openDialog = () => fireEvent.click(screen.getByRole('button', { name: 'Delete project' }))
-const backdrop = () => document.querySelector('[aria-hidden="true"][tabindex="-1"]') as HTMLElement
+// The dim layer: hidden from screen readers and out of the Tab order (a
+// pressable with tabindex -1 on iOS and Android, a plain element on the web).
+const backdrop = () => document.querySelector('[aria-hidden="true"][tabindex="-1"], .dz-backdrop') as HTMLElement
 
 describe('Dialog', () => {
   it('throws a clear error outside an OverlayHost', () => {

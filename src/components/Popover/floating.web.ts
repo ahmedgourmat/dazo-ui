@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef } from 'react'
 import { isTopInteractive, isTopOverlay, pushOverlay, removeOverlay } from '../Overlay/escape-stack'
-import type { FloatingOptions } from './floating'
+import type { FloatingOptions } from './floating.type'
 
 export type { FloatingOptions }
 

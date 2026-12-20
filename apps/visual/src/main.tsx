@@ -15,7 +15,7 @@ const font = 'Inter, sans-serif'
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ThemeProvider colorScheme={scheme} theme={{ fontFamily: { regular: font, medium: font, bold: font } }}>
-      {/* react-native-web passes CSS units through; React Native's types only know numbers. */}
+      {/* The web passes CSS units through; the shared style types only know numbers and percentages. */}
       <Container backgroundColor='background' padding='lg' style={{ minHeight: '100vh' as unknown as number }}>
         <Fixtures />
       </Container>

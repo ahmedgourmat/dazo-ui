@@ -1,10 +1,10 @@
 import type { ReactNode, Ref } from 'react'
-import type { StyleProp, TextStyle, View } from 'react-native'
 import type { CommonProps } from '../../styles/commonStyling.type'
+import type { DazoStyleProp, DazoTextStyle, HostHandle } from '../../styles/style.types'
 
 export interface FormFieldProps extends Omit<CommonProps, 'children' | 'scrollable'> {
   /** The field's View. */
-  ref?: Ref<View>
+  ref?: Ref<HostHandle>
   testID?: string
   /** Shown above the control, and the control's name for screen readers. */
   label: string
@@ -18,6 +18,6 @@ export interface FormFieldProps extends Omit<CommonProps, 'children' | 'scrollab
   required?: boolean
   /** Disables the control inside. */
   disabled?: boolean
-  labelStyle?: StyleProp<TextStyle>
-  helperTextStyle?: StyleProp<TextStyle>
+  labelStyle?: DazoStyleProp<DazoTextStyle>
+  helperTextStyle?: DazoStyleProp<DazoTextStyle>
 }

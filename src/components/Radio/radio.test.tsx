@@ -1,6 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { isDisabled, renderWithTheme } from '../../test/utils'
+import { isDisabled, renderWithTheme, isWeb } from '../../test/utils'
 import { RadioGroup } from './index'
 
 const options = [
@@ -67,7 +67,8 @@ describe('RadioGroup', () => {
       expect(screen.getAllByRole('radio').map(isDisabled)).toEqual([true, true, true])
     })
 
-    it('selects an option with the Space key', () => {
+    // Web only: iOS and Android have no Space key; screen readers pick the option.
+    it.runIf(isWeb)('selects an option with the Space key', () => {
       const onChange = vi.fn()
       renderWithTheme(<RadioGroup options={options} onChange={onChange} />)
 

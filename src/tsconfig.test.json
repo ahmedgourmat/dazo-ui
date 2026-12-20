@@ -4,11 +4,12 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "moduleSuffixes": [".web", ""],
     "isolatedDeclarations": false,
     "declaration": false,
     "declarationMap": false,
     "noEmit": true
   },
   "include": ["**/*.test.ts", "**/*.test.tsx", "test/**/*.ts", "test/**/*.tsx", "vitest.config.ts", "server/*.d.ts"],
-  "exclude": ["node_modules", "dist"]
+  "exclude": ["node_modules", "dist", "**/*.native.test.ts", "**/*.native.test.tsx"]
 }

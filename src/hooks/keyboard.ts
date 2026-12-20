@@ -1,4 +1,4 @@
-import { Platform } from 'react-native'
+import { isWeb } from './platform'
 
 type KeyEventLike = { key: string; preventDefault: () => void }
 
@@ -12,7 +12,7 @@ type KeyEventLike = { key: string; preventDefault: () => void }
  * directly), and nothing while disabled.
  */
 export const spaceKeyActivates = (onActivate: () => void, disabled = false): object => {
-  if (Platform.OS !== 'web' || disabled) return {}
+  if (!isWeb || disabled) return {}
   return {
     onKeyDown: (event: KeyEventLike) => {
       if (event.key === ' ' || event.key === 'Spacebar') {

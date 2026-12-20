@@ -1,10 +1,10 @@
 import type { ReactNode, Ref } from 'react'
-import type { StyleProp, TextStyle, View } from 'react-native'
 import type { CommonProps } from '../../styles/commonStyling.type'
+import type { DazoStyleProp, DazoTextStyle, HostHandle } from '../../styles/style.types'
 
 export interface DialogProps extends Omit<CommonProps, 'children' | 'scrollable'> {
   /** The dialog's panel. */
-  ref?: Ref<View>
+  ref?: Ref<HostHandle>
   testID?: string
   /** Whether the dialog is shown. */
   open: boolean
@@ -25,6 +25,6 @@ export interface DialogProps extends Omit<CommonProps, 'children' | 'scrollable'
    * answer, like deleting something. Pressing the backdrop doesn't close it.
    */
   alert?: boolean
-  titleStyle?: StyleProp<TextStyle>
-  descriptionStyle?: StyleProp<TextStyle>
+  titleStyle?: DazoStyleProp<DazoTextStyle>
+  descriptionStyle?: DazoStyleProp<DazoTextStyle>
 }

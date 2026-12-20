@@ -1,10 +1,10 @@
 import type { Ref } from 'react'
-import type { StyleProp, TextStyle, View } from 'react-native'
 import type { CommonProps } from '../../styles/commonStyling.type'
+import type { DazoStyleProp, DazoTextStyle, HostHandle } from '../../styles/style.types'
 
 export interface SwitchProps extends Omit<CommonProps, 'children' | 'scrollable'> {
   /** The pressable row (label and track). */
-  ref?: Ref<View>
+  ref?: Ref<HostHandle>
   testID?: string
   /** On or off, when you control it (with `onChange`). */
   checked?: boolean
@@ -24,5 +24,5 @@ export interface SwitchProps extends Omit<CommonProps, 'children' | 'scrollable'
   size?: 'sm' | 'md'
   /** The name screen readers use when there is no visible label. */
   accessibilityLabel?: string
-  labelStyle?: StyleProp<TextStyle>
+  labelStyle?: DazoStyleProp<DazoTextStyle>
 }

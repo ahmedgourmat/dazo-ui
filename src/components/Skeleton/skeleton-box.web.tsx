@@ -1,46 +1,46 @@
-import type { JSX } from 'react'
-import { StyleSheet, View } from 'react-native'
-import { useReducedMotion } from '../../hooks/motion'
-import { useTheme } from '../../providers'
-import type { SkeletonBoxProps } from './skeleton-box'
-import { skeletonColor } from './skeleton-color'
+'use client'
+
+import type { JSX, ReactNode, Ref } from 'react'
+import { BaseCss, Css, cx, mergeCss, toCss, type StyleInput } from '../../styles/css.web'
 import { PULSE } from './skeleton.context'
 
-export { HIDDEN_TEXT, skeletonColor } from './skeleton-color'
-export type { SkeletonBoxProps } from './skeleton-box'
+export { HIDDEN_TEXT } from './skeleton-color'
 
-/**
- * Web: the placeholder shape, pulsing with a CSS animation. No Animated, which
- * would add about 31 kB to every web app that uses a component with a
- * skeleton (#105).
- */
-export const SkeletonBox = ({ ref, style, children, testID }: SkeletonBoxProps): JSX.Element => {
-  const theme = useTheme()
-  const reduceMotion = useReducedMotion()
-
-  return (
-    <View
-      ref={ref}
-      testID={testID}
-      aria-hidden
-      style={[
-        style,
-        // After `style`, so the component's own colors and borders never show through.
-        { backgroundColor: skeletonColor(theme), borderColor: 'transparent' },
-        !reduceMotion && styles.pulse,
-      ]}
-    >
-      {children}
-    </View>
-  )
+export type SkeletonBoxProps = {
+  ref?: Ref<HTMLDivElement>
+  /** The component's own class, which gives the box its size and shape. */
+  className?: string
+  /** The data-* attributes that class reads (size, variant, …). */
+  data?: Record<`data-${string}`, string | number | boolean | undefined>
+  style?: StyleInput
+  /** Content that only gives the box its size, such as a label in a transparent color. */
+  children?: ReactNode
+  testID?: string
 }
 
-const styles = StyleSheet.create({
-  // react-native-web turns these into a CSS animation. React Native's types don't list them.
-  pulse: {
-    animationKeyframes: [{ '0%': { opacity: 1 }, '50%': { opacity: 0.5 }, '100%': { opacity: 1 } }],
-    animationDuration: `${PULSE}ms`,
-    animationTimingFunction: 'ease-in-out',
-    animationIterationCount: 'infinite',
-  } as object,
-})
+const CSS =
+  `.dz-skeleton{animation:dz-pulse ${PULSE}ms ease-in-out infinite}` +
+  '@media (prefers-reduced-motion:reduce){.dz-skeleton{animation:none}}'
+
+// Painted over the component's own colors and borders, so they never show through.
+const FILL = { backgroundColor: 'var(--dz-skeleton)', borderColor: 'transparent' } as const
+
+/**
+ * The shape every placeholder is drawn with: the component's box, filled with
+ * the placeholder color and pulsing with a CSS animation. Hidden from screen
+ * readers; the `<Skeleton>` around it announces that the content is loading.
+ */
+export const SkeletonBox = ({ ref, className, data, style, children, testID }: SkeletonBoxProps): JSX.Element => (
+  <div
+    ref={ref}
+    data-testid={testID}
+    aria-hidden
+    className={cx(className ?? 'dz-box', 'dz-skeleton')}
+    style={mergeCss(toCss(style), FILL)}
+    {...data}
+  >
+    <BaseCss />
+    <Css id='dz-skeleton' css={CSS} />
+    {children}
+  </div>
+)

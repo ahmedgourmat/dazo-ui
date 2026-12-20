@@ -5,7 +5,16 @@ export type {
   AccentName,
   AccentPalette,
   ControlSize,
+  DazoDimension,
+  DazoFontWeight,
+  DazoShadowStyle,
+  DazoStyleProp,
+  DazoTextStyle,
+  DazoTransform,
+  DazoViewStyle,
   FontSizeKey,
+  HostHandle,
+  ScrollHandle,
   ShadowKey,
   SpaceStep,
   Theme,
@@ -18,6 +27,7 @@ export { Button } from './components/Button'
 export { Container } from './components/Container'
 export { Text } from './components/Text'
 export { Input } from './components/Input'
+export type { InputProps, KeyboardType, ReturnKeyType, TextFieldFocusEvent, TextFieldHandle, TextFieldKeyEvent, TextFieldProps, TextFieldSubmitEvent } from './components/Input'
 export { FileInput, expoDocumentPicker } from './components/FileInput'
 export type { ExpoDocumentPickerModule, FilePicker, FilePickerOptions, PickedFile } from './components/FileInput'
 export { Select } from './components/Select'

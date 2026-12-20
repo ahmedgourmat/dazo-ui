@@ -1,10 +1,9 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { useState, type ComponentProps } from 'react'
-import { Platform } from 'react-native'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ThemeProvider } from '../../providers'
 import { lightTheme } from '../../styles/theme'
-import { hexToRgb, isDisabled, renderWithTheme } from '../../test/utils'
+import { hexToRgb, isDisabled, isWeb, renderWithTheme } from '../../test/utils'
 import { expoDocumentPicker, FileInput, type ExpoDocumentPickerModule } from './index'
 
 const files = [
@@ -104,7 +103,7 @@ describe('FileInput', () => {
     expect(onPress).not.toHaveBeenCalled()
   })
 
-  it('opens the browser file picker on web and reports the chosen files', async () => {
+  it.runIf(isWeb)('opens the browser file picker on web and reports the chosen files', async () => {
     const web = stubWebPicker()
     const onFilesSelected = vi.fn()
     renderWithTheme(<FileInput placeholder='Pick' accept='application/pdf' multiple onFilesSelected={onFilesSelected} />)
@@ -121,7 +120,7 @@ describe('FileInput', () => {
     expect(await screen.findByText('report.pdf')).toBeTruthy()
   })
 
-  describe('blob: URLs from the web picker (#40)', () => {
+  describe.runIf(isWeb)('blob: URLs from the web picker (#40)', () => {
     it('frees the previous URLs when new files are picked', () => {
       const web = stubWebPicker()
       renderWithTheme(<FileInput placeholder='Pick' multiple />)
@@ -268,13 +267,9 @@ describe('FileInput', () => {
     })
   })
 
-  describe('on iOS and Android (#40)', () => {
-    const originalOS = Platform.OS
-    const setOS = (os: string) => Object.defineProperty(Platform, 'OS', { value: os, configurable: true })
-    afterEach(() => setOS(originalOS))
+  describe.runIf(!isWeb)('on iOS and Android (#40)', () => {
 
     it('explains how to add a picker when none is given', () => {
-      setOS('ios')
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
       renderWithTheme(<FileInput placeholder='Pick' />)
 
@@ -284,7 +279,6 @@ describe('FileInput', () => {
     })
 
     it('picks files with expoDocumentPicker', async () => {
-      setOS('android')
       const DocumentPicker = fakeDocumentPicker({
         canceled: false,
         assets: [{ name: 'scan.pdf', uri: 'file:///cache/scan.pdf', size: 42, mimeType: 'application/pdf' }],

@@ -1,8 +1,10 @@
-import type { StyleProp, ViewStyle } from 'react-native'
 import type { ShadowKey } from './shadow'
 import type { BorderWidthKey, RadiusKey, SpacingValue } from './tokens'
+import type { DazoStyleProp, DazoTransform, DazoViewStyle } from './style.types'
 export interface CommonProps {
     children?: React.ReactNode
+    /** Web: extra CSS classes on the component's outer element. iOS and Android ignore it. */
+    className?: string
 
     padding?: SpacingValue
     paddingHorizontal?: SpacingValue
@@ -85,7 +87,7 @@ export interface CommonProps {
     borderBottomColor?: string
     borderLeftColor?: string
     borderRightColor?: string
-    transform?: ViewStyle['transform']
+    transform?: DazoTransform
 
-    style?: StyleProp<ViewStyle>
+    style?: DazoStyleProp<DazoViewStyle>
 }

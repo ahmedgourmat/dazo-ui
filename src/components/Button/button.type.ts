@@ -1,10 +1,10 @@
 import type { ReactNode, Ref } from "react";
-import type { StyleProp, TextStyle, ViewStyle, View } from "react-native";
 import type { CommonProps } from '../../styles/commonStyling.type'
+import type { DazoStyleProp, DazoTextStyle, DazoViewStyle, HostHandle } from '../../styles/style.types'
 
 export interface ButtonProps extends Omit<CommonProps, 'children' | 'scrollable' | 'style'> {
     /** The Pressable (a <button> element on web). Use it to focus() the button. */
-    ref?: Ref<View>
+    ref?: Ref<HostHandle>
     /** Finds the component in end-to-end tests (Detox, Maestro, Playwright). Set on the same element as `ref`; on the web it becomes `data-testid`. */
     testID?: string
     label: string;
@@ -31,6 +31,6 @@ export interface ButtonProps extends Omit<CommonProps, 'children' | 'scrollable'
     /** Height 32 / 40 / 48 / 56. Default md. */
     size?: 'sm' | 'md' | 'lg' | 'xl';
     fullWidth?: boolean;
-    style?: StyleProp<ViewStyle>;
-    labelStyle?: StyleProp<TextStyle>;
+    style?: DazoStyleProp<DazoViewStyle>;
+    labelStyle?: DazoStyleProp<DazoTextStyle>;
 }

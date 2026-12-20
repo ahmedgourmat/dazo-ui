@@ -1,10 +1,10 @@
 import type { Ref } from 'react'
-import type { View } from 'react-native'
 import type { CommonProps } from '../../styles/commonStyling.type'
+import type { HostHandle } from '../../styles/style.types'
 
 export interface SpinnerProps extends Omit<CommonProps, 'children' | 'scrollable'> {
   /** The View around the indicator. */
-  ref?: Ref<View>
+  ref?: Ref<HostHandle>
   testID?: string
   /** sm 16 · md 20 · lg 36. Default md. */
   size?: 'sm' | 'md' | 'lg'

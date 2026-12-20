@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { Checkbox, FileInput, Input, RadioGroup, Select, Skeleton, Switch, Textarea } from '../../index'
 import { lightTheme } from '../../styles/theme'
-import { accessibilityProblems, hexToRgb, isDisabled, renderWithTheme } from '../../test/utils'
+import { accessibilityProblems, hexToRgb, isDisabled, isWeb, renderWithTheme } from '../../test/utils'
 import { FormField, useFormField } from './index'
 
 /** The text of the elements an aria-describedby / aria-labelledby points at. */
@@ -34,7 +34,8 @@ describe('FormField', () => {
       )
 
       const input = screen.getByRole('textbox', { name: 'Email' })
-      expect(textOf(input, 'aria-describedby')).toBe("We'll never share it.")
+      // iOS and Android read the helper text as the accessibility hint instead.
+      if (isWeb) expect(textOf(input, 'aria-describedby')).toBe("We'll never share it.")
     })
 
     it('an error replaces the helper text, in red, and marks the field invalid', () => {
@@ -47,8 +48,10 @@ describe('FormField', () => {
       const input = screen.getByRole('textbox', { name: 'Email' })
       expect(screen.queryByText('Work email')).toBeNull()
       expect(getComputedStyle(screen.getByText('Enter a valid email')).color).toBe(hexToRgb(lightTheme.colors.danger))
-      expect(input.getAttribute('aria-invalid')).toBe('true')
-      expect(textOf(input, 'aria-describedby')).toBe('Enter a valid email')
+      if (isWeb) {
+        expect(input.getAttribute('aria-invalid')).toBe('true')
+        expect(textOf(input, 'aria-describedby')).toBe('Enter a valid email')
+      }
       // The input's edge turns red too.
       expect(getComputedStyle(input.parentElement as HTMLElement).borderTopColor).toBe(hexToRgb(lightTheme.colors.danger))
     })
@@ -80,7 +83,9 @@ describe('FormField', () => {
 
       const star = screen.getByText('*', { exact: false })
       expect(star.getAttribute('aria-hidden')).toBe('true')
-      expect(screen.getByRole('textbox', { name: 'Email' }).getAttribute('aria-required')).toBe('true')
+      // iOS and Android have no aria-required: the label says it.
+      if (isWeb) expect(screen.getByRole('textbox', { name: 'Email' }).getAttribute('aria-required')).toBe('true')
+      else expect(screen.getByRole('textbox', { name: 'Email, required' })).toBeTruthy()
     })
 
     it('disabled makes the input read-only', () => {
@@ -93,7 +98,8 @@ describe('FormField', () => {
       expect((screen.getByRole('textbox', { name: 'Email' }) as HTMLInputElement).readOnly).toBe(true)
     })
 
-    it('Textarea keeps its character count in the description', () => {
+    // Web only: on iOS and Android the description is the accessibility hint, which the DOM doesn't show.
+    it.runIf(isWeb)('Textarea keeps its character count in the description', () => {
       renderWithTheme(
         <FormField label='Bio' helperText='A few words about you'>
           <Textarea defaultValue='Hi' maxLength={100} showCount />
@@ -117,11 +123,14 @@ describe('FormField', () => {
       </>,
     )
 
-    const select = screen.getByRole('button', { name: 'Plan Pro' })
-    expect(textOf(select, 'aria-describedby')).toBe('Pick a plan')
-    expect(select.getAttribute('aria-invalid')).toBe('true')
+    // Web: named by the label and value elements. iOS and Android: one label, "Plan, Pro".
+    const select = screen.getByRole('button', { name: isWeb ? 'Plan Pro' : 'Plan, Pro' })
+    if (isWeb) {
+      expect(textOf(select, 'aria-describedby')).toBe('Pick a plan')
+      expect(select.getAttribute('aria-invalid')).toBe('true')
+    }
     expect(getComputedStyle(select).borderTopColor).toBe(hexToRgb(lightTheme.colors.danger))
-    expect(screen.getByRole('button', { name: 'Attachment Choose a file' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: isWeb ? 'Attachment Choose a file' : 'Attachment, Choose a file' })).toBeTruthy()
   })
 
   it('Checkbox and Switch keep their own label; the field describes them', () => {
@@ -137,10 +146,13 @@ describe('FormField', () => {
     )
 
     const checkbox = screen.getByRole('checkbox', { name: 'I accept the terms' })
-    expect(textOf(checkbox, 'aria-describedby')).toBe('You must accept the terms')
-    expect(checkbox.getAttribute('aria-required')).toBe('true')
     const toggle = screen.getByRole('switch', { name: 'Daily digest' })
-    expect(textOf(toggle, 'aria-describedby')).toBe('Sent at most once a day')
+    // iOS and Android read the descriptions as accessibility hints instead.
+    if (isWeb) {
+      expect(textOf(checkbox, 'aria-describedby')).toBe('You must accept the terms')
+      expect(checkbox.getAttribute('aria-required')).toBe('true')
+      expect(textOf(toggle, 'aria-describedby')).toBe('Sent at most once a day')
+    }
     // aria-required isn't allowed on a switch.
     expect(toggle.hasAttribute('aria-required')).toBe(false)
   })
