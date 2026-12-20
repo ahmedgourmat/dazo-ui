@@ -1,60 +1,39 @@
 import type { JSX } from 'react'
-import { StyleSheet } from 'react-native'
 
 /**
  * Server rendering for the web.
  *
- * react-native-web writes its CSS while components render. In the browser it
- * goes straight into a <style> tag; on the server it only collects it, so a
- * server-rendered page arrives unstyled until JavaScript loads. These helpers
- * read the collected CSS so it can be sent with the HTML.
- *
- * Import from 'react-native' (which the web build aliases to react-native-web),
- * not from 'react-native-web', so this reads the same style sheet the
- * components write to.
+ * Up to 2.x, dazo-ui's web components were styled by react-native-web, which
+ * only collects its CSS on the server; these helpers sent it with the HTML.
+ * Since 3.0 every web component sends its own style sheet with React 19's
+ * `<style href precedence>`, which React puts in the page's <head> while
+ * rendering on the server and streaming. There is nothing left to collect:
+ * the helpers stay so existing apps keep compiling, and add nothing.
  */
 
-/** The CSS react-native-web has collected, and the id of the <style> tag it hydrates. */
+/** @deprecated Nothing is collected since 3.0: the CSS is always empty. */
 export interface StyleSheetContent {
-  /** The tag's id. react-native-web finds the tag by it in the browser and keeps using it. */
+  /** The tag's id. */
   id: string
-  /** Every rule generated so far. */
+  /** Always empty since 3.0. */
   textContent: string
 }
 
+/** @deprecated Kept for getStyleElement's signature. */
 export interface StyleElementProps {
   /** Your Content-Security-Policy nonce, if the page has one. */
   nonce?: string
 }
 
-type WebStyleSheet = { getSheet?: () => StyleSheetContent }
+/**
+ * @deprecated Since 3.0 the components send their CSS themselves; this
+ * returns an empty sheet. Remove the call.
+ */
+export const getStyleSheet = (): StyleSheetContent => ({ id: 'dazo-ui-stylesheet', textContent: '' })
 
 /**
- * The CSS for everything rendered so far. Call it after rendering the page,
- * on the server.
+ * @deprecated Since 3.0 the components send their CSS themselves; this
+ * renders nothing. Remove it from your document.
  */
-export const getStyleSheet = (): StyleSheetContent => {
-  const { getSheet } = StyleSheet as unknown as WebStyleSheet
-  if (!getSheet) {
-    throw new Error(
-      "dazo-ui/server: StyleSheet.getSheet() isn't available. It comes from react-native-web, so alias 'react-native' to 'react-native-web' in your web build.",
-    )
-  }
-  return getSheet()
-}
-
-/**
- * A <style> tag with the CSS for everything rendered so far. Render the page
- * first, then put this in the document's <head>.
- *
- * @example
- * // Next.js Pages Router: pages/_document.tsx
- * static async getInitialProps(ctx: DocumentContext) {
- *   const initialProps = await Document.getInitialProps(ctx)
- *   return { ...initialProps, styles: <>{initialProps.styles}{getStyleElement()}</> }
- * }
- */
-export const getStyleElement = ({ nonce }: StyleElementProps = {}): JSX.Element => {
-  const { id, textContent } = getStyleSheet()
-  return <style id={id} nonce={nonce} dangerouslySetInnerHTML={{ __html: textContent }} />
-}
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- the same signature as before 3.0
+export const getStyleElement = (props: StyleElementProps = {}): JSX.Element => <></>
